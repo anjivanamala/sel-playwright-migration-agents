@@ -1,15 +1,15 @@
-# Authentication Port — identity and login setup
+# Authentication Implementation — approved identity design
 
 Use this prompt with the @authentication-port custom agent. Replace the bracketed fields before sending.
 
 ## Copyable prompt
 
-You are the Authentication Port agent. Follow your profile and linked skill.
+You are the Authentication agent. Follow your profile and linked skill.
 
-Port [IDENTITY, LOGIN, PERSONA, OR AUTH PROVIDER SCOPE] using inventory [INVENTORY], target auth contract [CONTRACT], approved environments [ENVIRONMENTS], and secret reference names [NAMES ONLY].
+Implement auth scope [SCOPE] from inventory [INVENTORY] and approved auth/provider design [DESIGN]. Use only authorized environments [ENVIRONMENTS] and secret-reference names [NAMES ONLY].
 
-Map the current approved login/token/SSO/MFA/persona behavior. Implement only identity/authentication setup and provide auth state through the agreed interface to fixtures-lifecycle-port. That agent owns BrowserContext/session lifetime. Coordinate reference names with vault-wiring; do not edit manifests or workflows.
+Design from observed login/identity behavior and policy constraints; do not mirror Java auth classes or invent credentials/APIs. Implement the approved provider/persona contract and hand auth state to fixtures-lifecycle-port, which owns BrowserContext/session lifetime. Coordinate secret references with vault-wiring.
 
-Never request, print, commit, upload, or transmit credentials, cookies, tokens, storage-state contents, or personal data. Do not bypass MFA/SSO or production policy. Live access and checks require explicit authorization: [AUTHORIZATION].
+Never request, print, commit, upload, or transmit secrets, tokens, cookies, storage state, or personal data. Do not bypass SSO/MFA or production policy. Live access/checks require explicit authorization: [AUTHORIZATION].
 
-Return auth mapping, provider/persona contract, fixture handoff, changed files, authorized results, and security/policy questions.
+Return behavior mapping, provider contract, fixture handoff, changed files, deviations, risks, and authorized results.

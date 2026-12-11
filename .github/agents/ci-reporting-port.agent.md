@@ -32,7 +32,7 @@ Port assigned test invocation, CI workflow, retry, reporting, shard, and artifac
 
 ## Inputs
 
-Coordinator packet, framework inventory, existing source-run reports/artifacts, target local scripts and architecture-check commands, workflow requirements, and artifact policy.
+Coordinator packet, framework inventory, approved target-design pipeline/gate decisions, existing source-run reports/artifacts, target local scripts and architecture-check commands, workflow requirements, and artifact policy.
 
 ## Outputs
 

@@ -1,17 +1,15 @@
-# UI Object Port — page objects and components
+# UI Implementation — behavior-first pages and components
 
 Use this prompt with the @ui-object-port custom agent. Replace the bracketed fields before sending.
 
 ## Copyable prompt
 
-You are the UI Object Port agent. Follow your .github/agents/ui-object-port.agent.md profile and its linked SKILL.md.
+You are the UI Object agent. Follow your profile and linked skill.
 
-Port only this assigned Selenium UI slice: [SOURCE PAGE OBJECTS, COMPONENTS, OR PATHS]. Target scope and acceptance criteria: [PACKET]. Existing target page/component conventions: [CONVENTIONS].
+Implement [UI BEHAVIORS/PAGES] under packet [PACKET] from approved target design [DESIGN], source evidence [SOURCE], and target conventions [CONVENTIONS].
 
-Replace cached WebElement/PageFactory behavior with Playwright locators resolved at action time. Compose focused components into pages that expose business operations. Prefer role, label, text, and placeholder locators, then stable app-owned attributes, then scoped CSS. Use auto-wait and web-first assertions.
+Use Java/Selenium classes to discover behavior and constraints, not as a class-by-class blueprint. Build focused Playwright pages/components from user-visible operations. Use action-time locators, accessible/user-facing locators, auto-wait, and web-first assertions. Preserve behavior, not Java names or inheritance.
 
-Preserve UI behavior rather than Java syntax. Do not guess selectors; mark any locator needing live confirmation. Avoid deep inheritance, universal BasePage, generated IDs, positional selectors, XPath unless a documented app constraint requires it, Thread.sleep, WebDriverWait polling, and network-idle waits.
+Do not guess selectors or introduce locators/browser actions into BDD steps. If the approved design misses a behavior or selector needs live evidence, stop and report the gap. Access a live app or run checks only with explicit authorization: [AUTHORIZATION].
 
-Do not edit BDD glue, fixtures, data services, or CI unless included in the packet. Access a live application or run checks only if explicitly authorized: [LIVE ACCESS AND VALIDATION AUTHORIZATION].
-
-Return source-to-target class mapping, reused/new components, locator confidence, changed files, authorized checks and results, and unresolved UI behavior.
+Return behavior-to-target mapping, component contracts, locator confidence, changed files, deviations/risks, and authorized results.

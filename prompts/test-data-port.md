@@ -1,15 +1,15 @@
-# Test Data Port — data services and cleanup
+# Test Data Implementation — approved data design
 
 Use this prompt with the @test-data-port custom agent. Replace the bracketed fields before sending.
 
 ## Copyable prompt
 
-You are the Test Data Port agent. Follow your profile and linked skill.
+You are the Test Data agent. Follow your profile and linked skill.
 
-Port [DATA SERVICE, BUILDER, OR CLEANUP SCOPE] from inventory [INVENTORY] using approved contract [API/SERVICE CONTRACT] and environment rules [RULES].
+Implement data scope [SCOPE] from source inventory [INVENTORY] and approved data design [DESIGN].
 
-Discover actual API/database/file/queue/seed mechanisms first; do not invent an API. Own builders/readers, mutable data isolation, and cleanup only. Keep builders separate from cleanup and use dependency-safe teardown. Coordinate login requirements with authentication-port; do not implement authentication or session lifecycle.
+Use source code to discover data behavior, not to reproduce each Java utility/class. Implement the approved target builders/readers, isolation, and cleanup contracts. Use only approved APIs; do not invent endpoints or production access. Coordinate authentication with authentication-port without taking over login/session behavior.
 
-Do not add unapproved production DB access or expose credentials, storage state, IDs, or personal data. Use live environments or run checks only with explicit authorization: [VALIDATION AUTHORIZATION].
+Protect credentials, storage state, IDs, and personal data. Live environment access and checks require explicit authorization: [AUTHORIZATION].
 
-Return source mapping, service boundary, builder/cleanup contract, isolation design, changed files, authorized results, and unresolved constraints.
+Return source behavior mapping, implemented contracts, changed files, cleanup/isolation evidence, deviations, and authorized results.

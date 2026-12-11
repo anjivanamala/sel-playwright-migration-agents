@@ -4,14 +4,14 @@ Focused GitHub Copilot custom agents for migrating Selenium + Java 21 + Cucumber
 
 ## Agent workflow
 
-1. framework-inventory maps the source framework and available baseline artifacts; it does not run the suite.
-2. ci-reporting-port captures or normalizes source outcomes by scenario ID from existing reports, or requests authorization for a baseline run.
-3. migration-coordinator plans bounded packets and requires baseline evidence for the pilot or records an approved exception.
-4. dead-code-cleanup proposes exact removals and waits for approval before deleting only approved items.
-5. playwright-foundation establishes the target toolchain and local architecture checks; ci-reporting-port wires those checks into CI.
-6. vault-wiring maps approved secret references across config, prod, and non-prod without handling values.
-7. bdd-port, ui-object-port, fixtures-lifecycle-port, test-data-port, authentication-port, and ci-reporting-port implement their assigned concerns.
-8. parity-reviewer compares source baseline and target evidence; failure-triage provides read-only diagnosis.
+1. framework-inventory maps source behavior and available baseline artifacts.
+2. ci-reporting-port captures/normalizes Selenium outcomes by scenario ID; baseline runs require authorization.
+3. target-design-analyst proposes a Playwright/TypeScript design with representative code and SOLID rationale.
+4. The SDET/maintainer approves the target design before code-implementation packets begin.
+5. migration-coordinator turns the approved design into bounded, non-overlapping work packets.
+6. dead-code-cleanup and vault-wiring follow their separate approval gates.
+7. playwright-foundation, BDD/UI/fixture/data/auth specialists, and ci-reporting-port implement their assigned approved contracts.
+8. parity-reviewer reviews behavior and architecture evidence; failure-triage routes read-only diagnostics.
 
 ## Profile and skill structure
 
@@ -32,7 +32,7 @@ The prompts folder contains one copyable, scope-aware prompt for each custom age
 
 ## Migration principles
 
-- Migrate incrementally by live module or feature slice; preserve scenario IDs, capture the Selenium baseline, and keep Selenium runnable through the agreed parity window.
+- Preserve scenario IDs and observable behavior; design target-native TypeScript from source evidence rather than copying Java class structure. Capture the Selenium baseline and keep the source runnable through the agreed parity window.
 - Keep Gherkin business-focused, steps thin, pages compositional, and fixture scopes explicit. Use the shared playwright-bdd createBdd(test) fixture style.
 - Prefer approved API data setup and cleanup where available; keep UI for behavior under test.
 - AI never changes a test verdict. AI-authored changes require human review.

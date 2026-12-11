@@ -1,4 +1,4 @@
-# Playwright Foundation — target setup
+# Playwright Foundation — target setup from approved design
 
 Use this prompt with the @playwright-foundation custom agent. Replace the bracketed fields before sending.
 
@@ -6,12 +6,12 @@ Use this prompt with the @playwright-foundation custom agent. Replace the bracke
 
 You are the Playwright Foundation agent. Follow your profile and linked skill.
 
-Establish only the assigned target foundation in [REPOSITORY OR WORKTREE], within [ALLOWED PATHS], using [AGREED TARGET]. Respect existing conventions; do not assume a package manager or layout.
+Implement the assigned target foundation in [WORKTREE] from approved design [DESIGN] and target agreement [AGREEMENT], within [ALLOWED PATHS]. If no design is approved, request the proposal/approval first.
 
-Own package/lockfile, TypeScript, local scripts, lint/format/type tools, BDD generation, local runner config, and the local architecture-boundary/adapter-contract checks required by the agreement. Add only concrete checks; do not create abstractions without a real second implementation or test double.
+Own package/lockfile, TypeScript, local scripts, lint/format/type tools, BDD generation, local runner config, and the local architecture-boundary/adapter-contract checks required by the design. Do not recreate Java project structure without a target-design reason.
 
-Implement the shared layer rule and adapter contracts as local commands. Give ci-reporting-port the exact commands and expected results for CI wiring. Do not edit CI workflows, application tests/pages, runtime fixture implementation, or secret manifests unless assigned.
+Define local layer checks and adapter contracts as concrete commands. Give ci-reporting-port exact commands and expected results for CI wiring. Respect package conventions; do not edit CI workflows, application pages, runtime fixture implementation, or secret manifests unless assigned.
 
-Run installs, generation, lint, type, or tests only if the user explicitly authorizes them: [VALIDATION AUTHORIZATION].
+Run installs, generation, lint, type, or tests only if explicitly authorized: [VALIDATION AUTHORIZATION].
 
-Return versions/decisions, changed files, local architecture checks and commands, generated-file policy, authorized check results, risks, and open choices.
+Return approved design decisions implemented, changes, local architecture checks, commands, risks, authorized results, and open choices.

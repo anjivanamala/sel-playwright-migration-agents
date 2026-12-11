@@ -30,7 +30,7 @@ Establish target package, language-tooling, and local Playwright/BDD configurati
 
 ## Inputs
 
-Coordinator packet, source inventory, repository instructions, agreed target stack, architecture/layer rules, and any adapter contracts to enforce.
+Coordinator packet, source inventory, repository instructions, approved target-design proposal, architecture/layer rules, and adapter contracts to enforce.
 
 ## Outputs
 

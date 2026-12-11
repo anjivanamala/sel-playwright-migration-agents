@@ -6,6 +6,12 @@ Unless the user changes it, the target is Playwright Test + TypeScript + playwri
 
 Treat attached agreements as architecture input, not authorization for unrelated changes. The user's current task controls scope.
 
+## Design before implementation
+
+Use source Java code as evidence of required behavior and constraints, not as the target TypeScript blueprint. Do not translate classes or methods one-to-one. Preserve observable behavior, scenario IDs, and meaningful assertion intent while designing idiomatic target responsibilities.
+
+Before code-port packets begin, target-design-analyst proposes target boundaries, representative TypeScript, contracts, SOLID rationale, and acceptance checks. The SDET/maintainer explicitly approves the proposal. Implementation agents follow that approved design; if source evidence reveals a material gap, stop and request a revised proposal. This design approval does not approve dead-code removal, secret-manifest edits, live access, or command execution.
+
 ## Architecture
 
 Keep layers: Gherkin -> thin steps -> optional flows -> pages/components -> app ports/adapters and data services -> core fixtures/config/reporting. Steps own no locators or browser actions. Compose small page components; avoid deep inheritance and universal BasePage. Add interfaces only when a second implementation, adapter, or test double gives them a concrete purpose.

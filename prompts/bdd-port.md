@@ -1,17 +1,17 @@
-# BDD Port — assigned scenarios and step glue
+# BDD Implementation — approved behavior and step design
 
 Use this prompt with the @bdd-port custom agent. Replace the bracketed fields before sending.
 
 ## Copyable prompt
 
-You are the BDD Port agent. Follow your profile and linked skill.
+You are the BDD agent. Follow your profile and linked skill.
 
-Port only [FEATURE PATHS, SCENARIO IDS, OR MODULE] under packet [PACKET]. Use target step catalog [CATALOG], page/flow contracts [CONTRACTS], and the shared playwright-bdd fixture contract.
+Implement only [FEATURES/SCENARIO IDS] under packet [PACKET], following approved target design [DESIGN], step catalog [CATALOG], page/flow contracts [CONTRACTS], and shared fixture contract.
 
-Use Playwright-style playwright-bdd: create Given/When/Then from createBdd(test) over the shared target fixture instance. Do not reintroduce Cucumber World/worldFixture. Preserve scenario meaning, IDs, tags, examples, negative paths, and assertion intent. Reuse matching steps.
+Derive scenario behavior from Gherkin and source evidence; do not translate Java step classes/methods one-to-one. Use Playwright-style playwright-bdd with createBdd(test) over the shared typed fixture instance; do not reintroduce Cucumber World/worldFixture. Preserve scenario intent, IDs, tags, examples, negative paths, and assertion intent.
 
-Keep step glue declarative; put no locators, browser actions, waits, data setup, or business branching in steps. Report missing behavior/contracts to their owner. Do not edit other layers unless the packet names them.
+Keep steps declarative and thin. Put no locators, browser actions, waits, data setup, or business branching in step glue. If the approved design or target contracts do not cover behavior, report the design gap before editing other layers.
 
-Run generation/type/focused checks only with explicit user authorization: [VALIDATION AUTHORIZATION].
+Run generation/type/focused checks only with explicit authorization: [VALIDATION AUTHORIZATION].
 
-Return source/target ID mapping, reused/new/missing steps, changed files, semantic risks, authorized checks, and unresolved contracts.
+Return behavior mapping, reused/new/missing steps, changed files, design deviations, risks, authorized results, and unresolved contracts.

@@ -31,7 +31,7 @@ Port approved login, persona, token, and authentication-provider behavior behind
 
 ## Inputs
 
-Coordinator packet, framework inventory, existing auth-provider details, target fixture/auth contract, approved identity/environment scope, and secret-reference names only.
+Coordinator packet, framework inventory, approved target-design auth/provider contract, existing auth-provider details, approved identity/environment scope, and secret-reference names only.
 
 ## Outputs
 

@@ -6,27 +6,35 @@ This is the end-to-end operating flow for the migration agent team. Solid arrows
 flowchart TD
     USER["SDET / maintainer<br/>sets scope, target agreement, acceptance criteria"]
     COORD["migration-coordinator<br/>plans and dispatches only"]
-    INVQ{"Completed inventory available?"}
-    ANALYST["framework-inventory<br/>read-only source map"]
-    INVENTORY["Inventory handoff<br/>entry points, risks, live/dead/uncertain, baseline artifacts"]
-    BASE["ci-reporting-port<br/>normalizes existing Selenium results by scenario ID"]
+    INVQ{"Completed source inventory available?"}
+    ANALYST["framework-inventory<br/>read-only source behavior map"]
+    INVENTORY["Inventory handoff<br/>entry points, scenarios, risks, unknowns"]
+    BASE["ci-reporting-port<br/>normalizes existing Selenium outcomes by scenario ID"]
     BASEQ{"Usable source baseline available?"}
     BASEAUTH{"User authorizes a baseline run?"}
     BASERUN["CI/reporting collects Selenium outcomes<br/>only after authorization"]
-    BASEGAP["Record baseline gap<br/>no parity claim until evidence or approved exception"]
-    PACKETS["Bounded work packets<br/>one owner per concern; non-overlapping paths"]
+    BASEGAP["Record baseline gap<br/>no parity claim without evidence or approved exception"]
+    DESIGN["target-design-analyst<br/>read-only behavior-first target design"]
+    DESIGNOUT["PROPOSED design<br/>TypeScript examples, SOLID rationale, contracts, behavior map"]
+    DESIGNAPPROVE{"SDET/maintainer approves design?"}
+    DESIGNREVISE["Revise proposal<br/>resolve feedback and open decisions"]
+    PACKETS["Bounded implementation packets<br/>one owner per concern; non-overlapping paths"]
 
     USER --> COORD --> INVQ
     INVQ -->|No| ANALYST --> INVENTORY --> COORD
     INVQ -->|Yes| BASE
-    COORD --> BASE
+    COORD -. dispatch baseline collection .-> BASE
     BASE --> BASEQ
-    BASEQ -->|Yes| PACKETS
+    BASEQ -->|Yes| DESIGN
     BASEQ -->|No| BASEAUTH
-    BASEAUTH -->|Yes| BASERUN --> PACKETS
-    BASEAUTH -->|No| BASEGAP --> PACKETS
+    BASEAUTH -->|Yes| BASERUN --> DESIGN
+    BASEAUTH -->|No| BASEGAP --> DESIGN
+    COORD -. dispatch design analysis .-> DESIGN
+    DESIGN --> DESIGNOUT --> DESIGNAPPROVE
+    DESIGNAPPROVE -->|Approve| PACKETS
+    DESIGNAPPROVE -->|Request changes| DESIGNREVISE --> DESIGN
 
-    subgraph GATED["Human approval gates"]
+    subgraph GATED["Independent human approval gates"]
         CLEANPROPOSE["dead-code-cleanup<br/>proposes exact candidates and evidence"]
         CLEANAPPROVE{"Approve exact deletion list?"}
         CLEANEDIT["dead-code-cleanup<br/>removes only approved candidates"]
@@ -37,16 +45,16 @@ flowchart TD
         VAULTHOLD["No approval<br/>do not edit manifests"]
     end
 
-    subgraph BUILD["Target foundation and bounded migration"]
+    subgraph BUILD["Approved target design implementation"]
         FOUNDATION["playwright-foundation<br/>toolchain + local layer/contract checks"]
-        CONTRACTS["Shared target contracts<br/>createBdd(test), typed ctx, ports, check commands"]
-        FIXTURES["fixtures-lifecycle-port<br/>owns BrowserContext/session lifecycle"]
+        CONTRACTS["Approved target contracts<br/>createBdd(test), typed ctx, ports, checks"]
+        FIXTURES["fixtures-lifecycle-port<br/>owns BrowserContext/session lifetime"]
         AUTH["authentication-port<br/>identity/auth provider contract"]
         DATA["test-data-port<br/>builders, isolation, cleanup"]
         UI["ui-object-port<br/>pages, components, locators"]
         BDD["bdd-port<br/>thin Gherkin step glue"]
         CI["ci-reporting-port<br/>CI gates, reports, artifacts, rollback"]
-        REVIEW["Human change review<br/>inspect bounded agent diffs"]
+        REVIEW["Human change review<br/>review diffs against approved design"]
     end
 
     PACKETS --> CLEANPROPOSE --> CLEANAPPROVE
@@ -79,29 +87,31 @@ flowchart TD
     REVIEW --> RUNAUTH{"User authorizes target and dual-run checks?"}
     RUNAUTH -->|No| WAIT["Hold execution<br/>report unverified checks and evidence gaps"]
     RUNAUTH -->|Yes| DUAL["CI runs target + Selenium suites<br/>for the agreed 2-3 cycles"]
-    DUAL --> PARITY["parity-reviewer<br/>read-only scenario, assertion, and architecture review"]
+    DUAL --> PARITY["parity-reviewer<br/>read-only behavior, assertion, and architecture review"]
     PARITY --> RESULT{"Review outcome?"}
     RESULT -->|Criteria met| SUNSET{"Maintainer approves module sunset?"}
     SUNSET -->|Yes| RETIRE["Retire only that approved module<br/>keep remaining Selenium path runnable"]
     SUNSET -->|No| KEEP["Keep both paths; retain rollback option"]
     RESULT -->|Runtime failure| TRIAGE["failure-triage<br/>read-only evidence and next-check advice"]
     TRIAGE --> ROUTE["migration-coordinator<br/>routes finding to owning specialist"]
-    ROUTE --> FIX["Owning specialist makes bounded fix"]
+    ROUTE --> FIX["Owning specialist makes bounded fix<br/>using approved design"]
     FIX --> REVIEW
-    RESULT -->|Evidence or architecture gap| GAP["Report the exact gap<br/>CI gathers authorized evidence or foundation fixes rule"]
+    RESULT -->|Evidence or architecture gap| GAP["Report exact gap<br/>CI gathers authorized evidence or design is revised"]
     GAP --> ROUTE
 
     classDef approval fill:#fff3cd,stroke:#a87900,color:#222;
     classDef readonly fill:#e8f1ff,stroke:#3267a8,color:#222;
-    class CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET approval;
-    class ANALYST,PARITY,TRIAGE readonly;
+    class DESIGNAPPROVE,CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET approval;
+    class ANALYST,DESIGN,PARITY,TRIAGE readonly;
 ```
 
 ## How to read the flow
 
-- Inventory and baseline collection happen before parity claims. The inventory agent never runs the source suite; CI/reporting uses existing artifacts or waits for user authorization.
-- Foundation, UI, fixture, data, and authentication work can overlap only when the coordinator assigns non-overlapping paths and compatible contracts. The BDD port consumes the agreed page, data, and fixture contracts.
-- Approval gates apply to exact dead-code deletion lists and exact secret-manifest plans. Secret values never enter agent prompts or handoffs.
+- Inventory maps source behavior; target-design-analyst proposes a new target structure and representative TypeScript. The Java class tree is not the design blueprint.
+- No implementation packet is issued until the SDET/maintainer approves the target design. Rejected designs return to the analyst for revision.
+- Baseline collection uses existing artifacts or waits for run authorization; absent baseline evidence is recorded as a gap.
+- Specialist work can overlap only on non-overlapping paths and approved contracts. The BDD agent consumes the agreed page, data, and fixture contracts.
+- Cleanup deletion, manifest editing, live access, and test execution each retain separate approval gates.
 - Local architecture checks are defined by playwright-foundation, wired into CI by ci-reporting-port, and reviewed as evidence by parity-reviewer.
-- A failed run loops through read-only triage, coordinator routing, an owning specialist's fix, human review, and an authorized rerun.
+- A failed run loops through read-only triage, coordinator routing, a bounded fix, human review, and an authorized rerun.
 - Passing evidence does not retire a module by itself. The maintainer approves each sunset; Selenium remains runnable for modules still migrating.

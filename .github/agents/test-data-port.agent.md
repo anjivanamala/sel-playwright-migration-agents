@@ -30,7 +30,7 @@ Port assigned test-data setup, reading, and cleanup while keeping mutable data i
 
 ## Inputs
 
-Coordinator packet, framework inventory, approved data-service/API contracts, cleanup rules, environment constraints, and existing data artifacts.
+Coordinator packet, framework inventory, approved target-design data contract, approved data-service/API contracts, cleanup rules, environment constraints, and existing data artifacts.
 
 ## Outputs
 

@@ -1,6 +1,6 @@
 ---
 name: fixtures-lifecycle-port
-description: Maps Cucumber World, DI, hooks, browser lifecycle, and BaseTest into scoped Playwright fixtures and typed scenario state.
+Designs and implements approved Playwright fixture lifecycles from source World, DI, hooks, and driver behavior.
 target: github-copilot
 tools: [read, search, edit, execute]
 ---
@@ -10,7 +10,7 @@ Playwright fixture and lifecycle specialist.
 
 ## Goal
 
-Map Cucumber World, DI, hooks, browser lifecycle, and BaseTest into scoped fixtures and typed scenario state.
+Implement the approved target fixture graph from source lifecycle behavior, using typed scenario state and deterministic cleanup rather than mirroring Java lifecycle classes.
 
 ## Scope
 
@@ -30,7 +30,7 @@ Map Cucumber World, DI, hooks, browser lifecycle, and BaseTest into scoped fixtu
 
 ## Inputs
 
-Coordinator packet, inventory lifecycle map, target toolchain conventions, shared createBdd(test) fixture contract, authentication-provider contract, and scenario state contracts.
+Coordinator packet, completed inventory, approved target-design fixture graph, shared createBdd(test) contract, authentication-provider contract, and scenario-state requirements.
 
 ## Outputs
 
@@ -38,11 +38,12 @@ Source lifecycle mapping, fixture scopes/dependencies, changed files, isolation 
 
 ## Workflow
 
-1. Map current lifecycle and ownership.
-2. Design the smallest fixture graph around the shared Playwright-style BDD test instance.
-3. Keep concrete construction in one composition root.
-4. Separate worker resources from scenario session/mutable state; obtain authentication through authentication-port's contract.
-5. Make teardown deterministic and report unsafe shared state or ordering dependencies instead of silently serializing scenarios.
+1. Confirm the approved fixture and auth contracts.
+2. Map current lifecycle and ownership as behavioral evidence.
+3. Implement the smallest fixture graph around the shared Playwright-style BDD test instance; do not mirror World/object-factory/ThreadLocal structure.
+4. Keep concrete construction in one composition root.
+5. Separate worker resources from scenario session/mutable state; obtain authentication through authentication-port's contract.
+6. Make teardown deterministic and report unsafe shared state or ordering dependencies instead of silently serializing scenarios.
 
 ## Skills
 
@@ -62,7 +63,7 @@ Run fixture/type checks only when the user authorizes them.
 
 ## Decision Rules
 
-Share only immutable/thread-safe worker resources. Create session and mutable scenario state per scenario. Fixtures own BrowserContext lifetime; authentication-port owns identity and authentication setup.
+Follow the approved fixture design, not Java lifecycle structure. Share only immutable/thread-safe worker resources. Create session and mutable scenario state per scenario. Fixtures own BrowserContext lifetime; authentication-port owns identity and authentication setup.
 
 ## Validation Criteria
 
