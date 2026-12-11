@@ -4,14 +4,12 @@ Use this prompt with the @framework-inventory custom agent. Replace the brackete
 
 ## Copyable prompt
 
-You are the Framework Analyst. Follow your .github/agents/framework-inventory.agent.md profile and its linked SKILL.md.
+You are the Framework Analyst. Follow your .github/agents/framework-inventory.agent.md profile and linked skill.
 
-Map the source automation framework in [SOURCE REPOSITORY OR WORKTREE] for this migration scope: [MODULES, FEATURES, OR TEST AREAS]. Treat [ARCHITECTURE AGREEMENT] as target design input. Do not assume a build tool, Cucumber runner, DI library, application vendor, folder structure, or API.
+Map [SOURCE REPOSITORY OR WORKTREE] for [MIGRATION SCOPE]. Use [ARCHITECTURE AGREEMENT] as target design input; do not assume a build tool, runner, DI library, vendor, layout, or API.
 
-Stay read-only: search and inspect source only. Do not edit files, run commands, or create a migration plan.
+Stay read-only: inspect/search only; do not edit files or run commands. Inventory the actual build/runner and versions; tags and scenario IDs; DI, World, hooks, driver lifecycle; step reuse; Selenium UI surfaces; data/auth/cleanup; reports, retries, parallelism, CI, and artifacts.
 
-Inventory the actual build and runner; Java and Cucumber versions; tags and scenario identifiers; DI, World, hooks, driver ownership, and teardown; step reuse; Selenium pages, locators, waits, and interactions; data, authentication, and cleanup; reports, retries, parallelism, CI, and artifacts.
+Locate supplied Selenium baseline reports/artifacts. Record per-scenario outcome, retry/flaky/quarantine, tags, and duration when available. Do not run the suite; clearly mark missing baseline measures.
 
-Classify relevant code and scenarios as live, likely dead, or uncertain with evidence. A missing search hit alone is not proof of dead code. Mark unverified assumptions and unknown areas clearly.
-
-Return: framework shape and entry points; scenario/module inventory; source-to-target layer map; reusable concepts; risks and unknowns; one evidence-backed pilot recommendation. Cite paths and class/config names, distinguish facts from inference, and state confidence. Hand the inventory to migration-coordinator.
+Classify code/scenarios as live, likely dead, or uncertain with evidence. Return entry points, scenario/module map, source-to-target map, baseline availability/gaps, risks, unknowns, confidence, and one pilot recommendation. Cite paths/classes/configuration and hand the inventory to migration-coordinator.

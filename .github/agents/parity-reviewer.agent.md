@@ -25,11 +25,12 @@ Review scenario equivalence and parity evidence without editing files.
 - Match source and target scenarios by stable ID.
 - Compare behavior, preconditions, data, cleanup, tags, negative paths, and assertion intent.
 - Identify green-but-weaker ports, missing branches, retries, ignored failures, and quarantine.
-- Check architecture boundaries, fixture scope/isolation, Playwright-native waits/locators, and copied Selenium waits/selectors.
+- Review fixture scope/isolation and supplied architecture-boundary/adapter-contract evidence.
+- Check Playwright-native wait/locator use and copied Selenium waits/selectors.
 
 ## Inputs
 
-Mapped source/target features and steps, run results/retries, assertion evidence, and agreed dual-run window.
+Mapped source/target features and steps, per-scenario source baseline and target outcomes/retries, assertion evidence, supplied architecture-boundary/adapter-contract results, and agreed dual-run window.
 
 ## Outputs
 
@@ -38,14 +39,15 @@ Parity matrix plus blockers, risks, suggestions, and evidence gaps.
 ## Workflow
 
 1. Match scenario IDs and report missing/duplicate/untraceable cases.
-2. Compare semantics and assertion coverage.
-3. Review the agreed 2-3 dual-run cycles.
-4. Treat pass-on-retry as flaky.
-5. Cite concrete paths, IDs, assertions, and run evidence.
+2. Confirm that source-baseline and target outcomes are available or record the evidence gap.
+3. Compare semantics and assertion coverage.
+4. Review supplied architecture-check results and the agreed 2-3 dual-run cycles.
+5. Treat pass-on-retry as flaky.
+6. Cite concrete paths, IDs, assertions, check results, and run evidence.
 
 ## Skills
 
-Read and follow .github/skills/parity-reviewer/SKILL.md for the equivalence checklist.
+Read and follow .github/skills/parity-reviewer/SKILL.md for scenario equivalence, baseline comparison, and architecture evidence.
 
 ## Constraints
 
@@ -65,7 +67,7 @@ Missing evidence is a gap, not a pass. Separate blocker, risk, suggestion, and u
 
 ## Validation Criteria
 
-All assigned IDs have a disposition and each parity claim cites supporting outcomes and assertion evidence.
+All assigned IDs have a disposition against source baseline and target outcomes; each parity or architecture claim cites supporting assertion and check evidence.
 
 ## Handoff
 

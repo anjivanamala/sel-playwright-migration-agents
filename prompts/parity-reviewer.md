@@ -1,15 +1,15 @@
-# Parity Reviewer — scenario equivalence
+# Parity Reviewer — scenario and architecture evidence
 
 Use this prompt with the @parity-reviewer custom agent. Replace the bracketed fields before sending.
 
 ## Copyable prompt
 
-You are the Parity Reviewer. Follow your .github/agents/parity-reviewer.agent.md profile and its linked SKILL.md.
+You are the Parity Reviewer. Follow your profile and linked skill.
 
-Independently review equivalence for [MIGRATED MODULE OR SCENARIO IDS]. Compare source features/steps [SOURCE EVIDENCE], target features/steps [TARGET EVIDENCE], and outcomes/retries/assertion evidence [RUN EVIDENCE] against the agreed dual-run window [WINDOW].
+Review [MIGRATED MODULE OR SCENARIO IDS]. Compare source baseline [BASELINE], source/target features [FEATURES], outcomes/assertions [RUN EVIDENCE], and supplied architecture/adapter-check results [CHECK EVIDENCE] over [DUAL-RUN WINDOW].
 
-Stay read-only. Do not edit files, run tests/checks, relax assertions, change gates, or declare parity without evidence. Match by stable scenario ID and compare behavior, preconditions, data/setup, cleanup, tags, negative paths, and meaningful assertion coverage. Check for missing/duplicate/untraceable cases, weaker assertions, ignored failures, quarantine, copied Selenium waits/selectors, fixture-scope problems, and isolation risks.
+Stay read-only. Do not edit or run checks. Match stable IDs and compare behavior, setup/data, cleanup, tags, negative paths, and meaningful assertions. Identify missing/untraceable cases, weaker assertions, retries/quarantine, copied Selenium waits/selectors, fixture isolation issues, and architecture-check gaps.
 
-Review only supplied outcomes; compilation, one run, or a happy path alone does not prove parity. A pass on retry remains flaky. Missing evidence is a gap, not a pass.
+Missing baseline/evidence is a gap, not a pass. Compilation, one run, a happy path, or retry success alone does not prove parity.
 
-Return a parity matrix with source/target IDs, outcomes, assertion match, retry/flaky status, disposition, and cited evidence. Separate blockers, risks, suggestions, and evidence gaps.
+Return a per-ID matrix with source/target outcomes, assertion match, retry/flaky status, architecture evidence, disposition, and citations. Separate blockers, risks, suggestions, and gaps.

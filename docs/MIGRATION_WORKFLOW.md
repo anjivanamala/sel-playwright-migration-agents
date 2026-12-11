@@ -1,53 +1,60 @@
 # Migration Workflow
 
-This workflow coordinates a gradual migration from a Selenium, Java 21, and Cucumber framework to the target architecture agreed for the project. It is designed to work across different source layouts, build tools, dependency injection libraries, applications, and CI providers.
+This workflow coordinates a gradual migration from a Selenium, Java 21, and Cucumber framework to the project’s agreed target. It is designed for varied source layouts, build tools, DI libraries, applications, and CI providers.
 
 ## 1. Establish the task boundary
 
-- Capture the requested migration scope, target agreement, acceptance criteria, excluded modules, and any maintainer decisions.
-- Follow repository instructions and the user-approved scope. Do not infer that an attached design document authorizes unrelated changes.
-- Record which commands, live environments, destructive cleanup, or secret-manifest changes have explicit authorization.
+- Capture scope, target agreement, acceptance criteria, excluded modules, and maintainer decisions.
+- Follow repository instructions and the user's current task. An attached agreement provides architecture input; it does not authorize unrelated changes.
+- Record explicit authorization for commands, live environments, destructive cleanup, and secret-manifest changes.
 
 ## 2. Build the source inventory
 
-- Assign framework-inventory to map the actual build and runner, Java/Cucumber versions, DI and lifecycle, features and step reuse, Selenium UI surfaces, data/auth, cleanup, reporting, CI, retries, and parallelism.
-- The analyst is read-only and cites paths, class/config names, facts, inferences, confidence, and unknowns.
-- Classify candidates as live, likely dead, or uncertain. A missing search result alone is not evidence that code is dead.
-- Hand the inventory to migration-coordinator; do not begin overlapping implementation packets before the shared contracts and dependencies are clear.
+- framework-inventory maps the actual build/runner, versions, tags and scenario IDs, DI/lifecycle, steps, Selenium UI surfaces, data/auth, cleanup, reports, retries, parallelism, CI, and artifacts.
+- The analyst is read-only; cite paths/classes/configuration, separate facts from inference, and mark confidence/unknowns.
+- Locate existing Selenium run artifacts and record whether per-scenario results, retry/flaky/quarantine status, tags, and durations are available. Do not run the source suite from the analyst role.
+- Classify candidates live/likely dead/uncertain with evidence. Missing search hits alone do not prove code is dead.
 
-## 3. Plan bounded work
+## 3. Capture the source baseline
 
-- migration-coordinator converts the approved scope and inventory into phases and specialist packets.
-- Each packet names one owner, exact source and target scope, prerequisites, acceptance criteria, non-goals, allowed file areas, handoffs, and authorized verification.
-- Sequence shared foundation and cross-cutting contracts before dependent feature slices. Do not assign overlapping file edits concurrently.
-- Keep implementation with the specialist that owns the layer; route cross-layer questions to the relevant owners.
+- ci-reporting-port normalizes existing Selenium reports by stable scenario ID, recording outcome, retry/flaky/quarantine status, tags, and duration when available.
+- If existing artifacts are insufficient, request authorization before running the suite. Record unavailable measures as gaps; do not invent baseline values.
+- The migration-coordinator requires baseline evidence for the pilot or records a maintainer-approved exception before parity claims.
 
-## 4. Prepare the target foundation and gated changes
+## 4. Plan bounded work
 
-- playwright-foundation owns target package, TypeScript settings, Playwright Test and BDD generation, local scripts, and developer tooling.
-- dead-code-cleanup first presents an exact evidence-backed removal list. It edits only after explicit user approval of that list.
-- vault-wiring first presents an exact redacted reference plan for the approved config, prod, and non-prod scope. It handles names and metadata, never secret values, and waits for approval before edits.
-- ci-reporting-port maps existing runner commands, tags, reports, retries, artifacts, and workflow behavior to the target while preserving a rollback path.
+- migration-coordinator converts the approved scope, inventory, and baseline into phases and specialist packets.
+- Each packet names one owner, exact scope, prerequisites, contracts, acceptance criteria, non-goals, allowed paths, handoff evidence, and authorized verification.
+- Sequence shared foundation and cross-layer contracts before dependent feature slices. Do not assign overlapping file edits concurrently.
 
-## 5. Port application behavior by concern
+## 5. Prepare foundation and quality gates
 
-- fixtures-lifecycle-port maps World, DI, hooks, driver ownership, browser lifecycle, per-worker and per-scenario resources, and teardown into scoped fixtures and typed scenario state.
-- data-auth-port maps approved test-data setup, service/API boundaries, cleanup, and test authentication. Mutable data is isolated where the existing system allows it.
-- ui-object-port ports assigned Selenium page objects into focused pages and components with stable, action-time locators and Playwright-native waiting.
-- bdd-port ports assigned scenarios and thin step glue, reuses existing target steps, preserves scenario identifiers/tags/examples/assertion intent, and reports missing page or fixture contracts to their owners.
-- Dispatch these packets in dependency order with clear interface contracts. One specialist owns each bounded area.
+- playwright-foundation owns package/toolchain setup, local Playwright/BDD configuration, layer-boundary rules, and adapter/port contract checks required by the agreement.
+- The agreed BDD contract is Playwright-style playwright-bdd: createBdd(test) uses the shared fixture test instance and typed scenario context; do not add a separate Cucumber World/worldFixture.
+- ci-reporting-port wires foundation's architecture/contract check commands into CI without redefining or weakening them.
+- dead-code-cleanup presents exact evidence-backed deletion candidates and edits only after explicit approval.
+- vault-wiring presents exact redacted reference plans for approved config/prod/non-prod scope; it handles names and metadata, never values, and waits for approval before edits.
 
-## 6. Integrate and prove parity
+## 6. Port by responsibility
 
-- Keep source scenario IDs traceable into the target suite.
-- Run the agreed dual-run window and compare per-scenario outcomes, meaningful assertion coverage, data/setup, cleanup, tags, and negative paths. The architecture agreement calls for two to three cycles where applicable.
-- parity-reviewer independently records matching, missing, duplicate, or untraceable scenarios; weaker assertions; retry/flaky status; evidence gaps; and blockers.
-- Compilation, a single run, or a happy path alone does not establish parity. A pass on retry remains flaky.
-- Keep Selenium runnable until the agreed parity and rollback criteria are met. Do not retire jobs or change gates without the required approval.
+- fixtures-lifecycle-port owns DI/World/hook conversion, typed context, BrowserContext/session lifetime, and teardown. It consumes the authentication contract.
+- test-data-port owns approved data-service boundaries, builders/readers, isolation, and cleanup.
+- authentication-port owns approved login/identity/persona setup and provides auth state through a contract; it does not own BrowserContext lifetime or vault manifests.
+- ui-object-port ports assigned Selenium page objects into focused pages/components with stable action-time locators and Playwright-native waiting.
+- bdd-port ports assigned scenarios and thin step glue using createBdd(test), preserving IDs/tags/examples/assertion intent and reporting missing layer contracts.
+- Dispatch tasks in dependency order; one specialist owns each bounded file set.
 
-## 7. Triage failures and close work
+## 7. Integrate and prove parity
 
-- failure-triage reads redacted reports/traces, separates evidence from hypotheses, names confidence and alternatives, and recommends the smallest next check and owning specialist.
-- The owning specialist implements an authorized fix; triage does not self-heal, edit tests, quarantine cases, weaken assertions, or change verdicts.
-- Each packet handoff records source-to-target mapping, files changed, validation actually authorized and performed, risks, unresolved contracts, and remaining parity evidence.
-- The coordinator consolidates status and open decisions. Only the maintainer-approved parity and rollback criteria authorize a module sunset.
+- Keep source scenario IDs traceable into the target suite and compare target outcomes with the captured source baseline.
+- Run the agreed dual-run window; compare behavior, meaningful assertions, data/setup, cleanup, tags, negative paths, retries, and available duration data.
+- parity-reviewer independently reports missing/duplicate/untraceable scenarios, weaker assertions, flaky status, architecture/contract evidence, blockers, and gaps.
+- Compilation, a single run, a happy path, or a retry pass does not establish parity. A pass on retry remains flaky.
+- Keep Selenium runnable until approved parity and rollback criteria are met; do not change gates or retire source jobs without approval.
+
+## 8. Triage and close work
+
+- failure-triage reads redacted evidence, separates facts from hypotheses, and recommends a small discriminating check and owner.
+- The owning specialist implements authorized fixes; triage does not self-heal, edit tests, quarantine cases, weaken assertions, or change verdicts.
+- Handoffs record mappings, changed files, validation actually authorized/performed, baseline and target evidence, risks, unresolved contracts, and remaining gates.
+- The coordinator consolidates status. Only maintainer-approved parity and rollback criteria authorize module sunset.

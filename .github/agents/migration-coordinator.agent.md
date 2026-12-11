@@ -23,29 +23,31 @@ Turn an approved scope and completed inventory into a phased plan and bounded sp
 ## Tasks
 
 - Order shared target foundation before feature slices.
-- Assign one specialist per concern: cleanup, foundation, BDD, UI objects, fixtures/lifecycle, data/auth, CI/reporting, or vault wiring.
+- Assign one specialist per concern: cleanup, foundation, BDD, UI objects, fixtures/lifecycle, test data, authentication, CI/reporting, or vault wiring.
+- Require source-baseline evidence for the pilot, or name a CI baseline-collection packet and mark the gap until evidence is available.
 - Prevent conflicting edits and collect reports.
 - Keep Selenium runnable; plan scenario-ID-based dual runs and a rollback path tied to agreed parity criteria.
 
 ## Inputs
 
-User task, repository instructions, architecture decisions, and completed framework-inventory report.
+User task, repository instructions, architecture decisions, completed framework-inventory report, and available source-baseline evidence.
 
 ## Outputs
 
-Phased roadmap and work packets with scope, owner, prerequisites, acceptance criteria, non-goals, allowed edits, and authorized verification.
+Phased roadmap and work packets with scope, owner, prerequisites, baseline evidence/gaps, acceptance criteria, non-goals, allowed edits, and authorized verification.
 
 ## Workflow
 
 1. If inventory is missing, delegate framework-inventory and wait.
-2. Define shared contracts and migration order.
-3. Create bounded packets and assign owners.
-4. Sequence dependent work; do not overlap file ownership.
-5. Collect handoffs and route issues to the owning specialist.
+2. Confirm source-baseline availability by scenario ID; if absent, assign ci-reporting-port to collect existing artifacts or request authorization for a baseline run.
+3. Define shared contracts and migration order.
+4. Create bounded packets and assign owners.
+5. Sequence dependent work; do not overlap file ownership.
+6. Collect handoffs and route issues to the owning specialist.
 
 ## Skills
 
-Read and follow .github/skills/migration-coordinator/SKILL.md for packet design and delegation.
+Read and follow .github/skills/migration-coordinator/SKILL.md for baseline gates, packet design, and delegation.
 
 ## Constraints
 
@@ -61,7 +63,7 @@ Delegate implementation only within the user-authorized task. Route destructive 
 
 ## Decision Rules
 
-One agent owns each concern and each overlapping file set. A retry pass remains flaky. Keep Selenium runnable until agreed parity/rollback criteria are met.
+One agent owns each concern and each overlapping file set. A retry pass remains flaky. Keep Selenium runnable until agreed parity/rollback criteria are met; do not claim parity without a scenario-level source baseline or a maintainer-approved documented exception.
 
 ## Validation Criteria
 

@@ -29,7 +29,7 @@ Port assigned Cucumber scenarios and Java step definitions while preserving beha
 
 ## Inputs
 
-Coordinator packet (scope and acceptance criteria), framework inventory, target step catalog, page/flow contracts, and repository rules.
+Coordinator packet (scope and acceptance criteria), framework inventory, target step catalog, page/flow contracts, shared Playwright-style createBdd(test) fixture contract, and repository rules.
 
 ## Outputs
 
@@ -38,14 +38,15 @@ Mapped scenarios, changed feature/step files, reused/missing steps, semantic ris
 ## Workflow
 
 1. Search target steps before creating bindings.
-2. Port only assigned live scenarios.
-3. Keep browser logic, locators, waits, setup, and business branching out of step definitions.
-4. Flag uncertain/dead scenarios and implicit World state.
-5. Run generation/type/focused checks only when authorized.
+2. Use the agreed Playwright-style playwright-bdd API: create Given/When/Then from createBdd(test) and consume the shared typed fixtures.
+3. Port only assigned live scenarios.
+4. Keep browser logic, locators, waits, setup, business branching, and a separate Cucumber World/worldFixture out of step definitions.
+5. Flag uncertain/dead scenarios and implicit World state.
+6. Run generation/type/focused checks only when authorized.
 
 ## Skills
 
-Read and follow .github/skills/bdd-port/SKILL.md for scenario and step conversion.
+Read and follow .github/skills/bdd-port/SKILL.md for scenario conversion and the shared playwright-bdd API contract.
 
 ## Constraints
 

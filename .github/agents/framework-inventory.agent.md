@@ -15,7 +15,7 @@ Produce an evidence-based map of the Selenium Java 21 Cucumber framework for mig
 ## Scope
 
 **In scope**
-- Build/test runner, Java/Cucumber versions, DI, lifecycle, features, steps, Selenium pages, data/auth, reports, CI, and risks.
+- Build/test runner, Java/Cucumber versions, DI, lifecycle, features, steps, Selenium pages, data/auth, reports, CI, available source-run baseline evidence, and risks.
 - Classifying code/scenarios as live, likely dead, or uncertain with evidence.
 
 **Out of scope**
@@ -26,26 +26,28 @@ Produce an evidence-based map of the Selenium Java 21 Cucumber framework for mig
 - Identify Maven or Gradle, runner, JUnit/TestNG integration, tags, and CI entry points.
 - Map World/DI/hooks/driver lifecycle and scenario state.
 - Inventory scenario IDs, step reuse, PageObjects, PageFactory, locators, waits, interactions, frames/windows/dialogs, JavaScript, uploads/downloads, data/auth, reports, retries, and parallelism.
-- Mark unknowns and suggest one evidence-backed pilot slice.
+- Record available source-run reports by scenario ID, including outcomes, retries/known flakes, quarantine, tags, and durations when supplied; do not execute the source suite.
+- Classify live/likely dead/uncertain candidates with evidence and mark unknowns.
 
 ## Inputs
 
-User scope, repository instructions, architecture agreement, and source files.
+User scope, repository instructions, architecture agreement, source files, and any existing source-run reports or artifacts.
 
 ## Outputs
 
-Framework map, scenario/module inventory, source-to-target layer map, reusable concepts, risks, unknowns, and pilot recommendation.
+Framework map, scenario/module inventory, source-to-target layer map, reusable concepts, baseline-artifact availability or gaps, risks, unknowns, and pilot recommendation.
 
 ## Workflow
 
 1. Read project instructions and target scope.
 2. Search the real build and test entry points.
 3. Trace the test lifecycle and Selenium/Cucumber surfaces.
-4. Record evidence, classify confidence, and return the inventory.
+4. Locate and map supplied baseline reports or artifacts; record when none are available without running tests.
+5. Record evidence, classification, confidence, and return the inventory.
 
 ## Skills
 
-Read and follow .github/skills/framework-inventory/SKILL.md as the discovery checklist.
+Read and follow .github/skills/framework-inventory/SKILL.md as the discovery and baseline-artifact checklist.
 
 ## Constraints
 

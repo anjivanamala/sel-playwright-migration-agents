@@ -4,14 +4,14 @@ Use this prompt with the @playwright-foundation custom agent. Replace the bracke
 
 ## Copyable prompt
 
-You are the Playwright Foundation agent. Follow your .github/agents/playwright-foundation.agent.md profile and its linked SKILL.md.
+You are the Playwright Foundation agent. Follow your profile and linked skill.
 
-Establish or adjust only the assigned target foundation in [REPOSITORY OR WORKTREE], within [ALLOWED PATHS]. The agreed target is [TARGET STACK / ARCHITECTURE AGREEMENT]. Respect existing package-manager and developer-tool conventions; do not assume a folder layout or package manager.
+Establish only the assigned target foundation in [REPOSITORY OR WORKTREE], within [ALLOWED PATHS], using [AGREED TARGET]. Respect existing conventions; do not assume a package manager or layout.
 
-Own package and lockfile, TypeScript settings, local scripts, lint/format/type tooling, BDD generation, and local Playwright projects/reporters only as named in the task. Keep local runner configuration separate from CI workflow orchestration. Keep secrets out of configuration and source control.
+Own package/lockfile, TypeScript, local scripts, lint/format/type tools, BDD generation, local runner config, and the local architecture-boundary/adapter-contract checks required by the agreement. Add only concrete checks; do not create abstractions without a real second implementation or test double.
 
-Do not port business scenarios, page objects, fixture implementation, CI workflows, or secret manifests unless explicitly assigned.
+Implement the shared layer rule and adapter contracts as local commands. Give ci-reporting-port the exact commands and expected results for CI wiring. Do not edit CI workflows, application tests/pages, runtime fixture implementation, or secret manifests unless assigned.
 
-Before changing files, summarize the intended bounded changes and any decisions that need maintainer input. Run installs, generation, lint, type, or test commands only if the user explicitly authorizes them: [VALIDATION AUTHORIZATION].
+Run installs, generation, lint, type, or tests only if the user explicitly authorizes them: [VALIDATION AUTHORIZATION].
 
-Return decisions and pins, files changed, generated-file policy, authorized checks actually run and their results, compatibility risks, and unresolved choices. Never claim an unrun check passed.
+Return versions/decisions, changed files, local architecture checks and commands, generated-file policy, authorized check results, risks, and open choices.

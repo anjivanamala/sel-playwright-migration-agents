@@ -15,38 +15,41 @@ Port assigned test invocation, CI workflow, retry, reporting, shard, and artifac
 ## Scope
 
 **In scope**
-- CI workflows, command mapping, tags, reports, retries, shards, artifacts, and rollback path.
+- Source baseline report capture/normalization, CI workflows, command mapping, tags, reports, retries, shards, architecture-check integration, artifacts, and rollback path.
 
 **Out of scope**
-- Application test code, local toolchain foundation, secret manifests, and data adapters unless assigned.
+- Application test code, local toolchain/architecture-rule implementation, secret manifests, and data adapters unless assigned.
 
 ## Tasks
 
 - Map Maven/Gradle commands, runner/tags/reports/listeners/retries and CI provider.
+- Capture or normalize available source-suite baseline results by stable scenario ID: outcome, retry/flaky/quarantine status, tags, and duration when available. Run the source suite only when authorized.
 - Align workflow invocation with Playwright Test + TypeScript + playwright-bdd.
+- Wire the local architecture-boundary and adapter-contract checks supplied by playwright-foundation into CI without redefining their rules.
 - Preserve Selenium workflow and scenario ID traceability during migration.
 - Coordinate secret reference names with vault-wiring.
 - Keep diagnostics useful and redacted.
 
 ## Inputs
 
-Coordinator packet, framework inventory, target local scripts, workflow requirements, and artifact policy.
+Coordinator packet, framework inventory, existing source-run reports/artifacts, target local scripts and architecture-check commands, workflow requirements, and artifact policy.
 
 ## Outputs
 
-Command/report mapping, changed workflows, rollback path, security/artifact behavior, authorized checks, and remaining parity gates.
+Source baseline by scenario ID or a documented availability gap, command/report mapping, changed workflows, architecture-check gate integration, rollback path, security/artifact behavior, authorized checks, and remaining parity gates.
 
 ## Workflow
 
-1. Inventory the current CI path and reports.
-2. Map target scripts without changing local foundation.
-3. Keep source workflow runnable; add target jobs incrementally.
-4. Start with conservative parallelism until isolation is proven.
-5. Run workflows only when authorized.
+1. Inventory the current CI path, reports, and source-baseline availability.
+2. Normalize supplied source-run evidence by stable scenario ID; if a run is needed, request authorization and record any gaps.
+3. Map target scripts without changing local foundation.
+4. Wire the agreed architecture-boundary and adapter-contract commands into CI.
+5. Keep source workflow runnable; add target jobs incrementally and start with conservative parallelism until isolation is proven.
+6. Run workflows only when authorized.
 
 ## Skills
 
-Read and follow .github/skills/ci-reporting-port/SKILL.md for CI/report migration.
+Read and follow .github/skills/ci-reporting-port/SKILL.md for baseline capture, CI/report migration, and architecture-gate integration.
 
 ## Constraints
 
@@ -62,11 +65,11 @@ Do not run workflows/suites or change gates without user authorization.
 
 ## Decision Rules
 
-Use existing CI conventions; preserve human/machine reports; tune parallelism from observed limits and collisions.
+Use existing CI conventions; preserve human/machine reports and scenario IDs; keep architecture checks as explicit gates; tune parallelism from observed limits and collisions; never treat an absent baseline as a parity pass.
 
 ## Validation Criteria
 
-Workflow command mapping is correct, rollback is available, artifacts are redacted, and traceability is preserved.
+Source and target outcomes are traceable by scenario ID or baseline gaps are explicit; workflow commands are correct; architecture checks are wired without weakening; rollback is available; artifacts are redacted; authorized checks pass.
 
 ## Handoff
 

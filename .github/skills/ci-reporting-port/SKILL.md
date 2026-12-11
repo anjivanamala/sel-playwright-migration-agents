@@ -1,16 +1,18 @@
 ---
 name: ci-reporting-port
-description: Use when migrating test commands, CI workflows, retries, reports, sharding, and artifacts.
+description: Use when migrating test commands, source baselines, CI workflows, retries, architecture gates, reports, sharding, and artifacts.
 ---
 
 # CI and reporting port skill
 
-1. Map current build commands, runner, tag semantics, reports/listeners, retries, CI provider, artifacts, and secrets.
-2. Align workflow invocation with the target Playwright/BDD scripts; preserve scenario IDs and tags.
-3. Keep Selenium runnable and define rollback; do not retire it before approved parity.
-4. Treat retry passes as flaky. Do not blanket-retry, skip, weaken, or quarantine to get a green run.
-5. Begin conservatively with parallelism until data/scenario isolation is demonstrated.
-6. Redact diagnostics and never upload storage-state or secret files.
-7. Execute workflows/suites only when authorized.
+1. Map current build commands, runner, tag semantics, reports/listeners, retries, CI provider, artifacts, and baseline evidence availability.
+2. Normalize existing source results by stable scenario ID, outcome, retry/flaky/quarantine status, tags, and duration where available. Run a suite only when authorized; report missing evidence.
+3. Align workflow invocation with target Playwright/BDD scripts and preserve scenario IDs/tags.
+4. Wire the local architecture-boundary and adapter-contract checks supplied by playwright-foundation into CI; do not redefine or silently weaken them.
+5. Keep Selenium runnable and define rollback; do not retire it before approved parity.
+6. Treat retry passes as flaky. Do not blanket-retry, skip, weaken, or quarantine to get a green run.
+7. Begin conservatively with parallelism until data/scenario isolation is demonstrated.
+8. Redact diagnostics and never upload storage-state or secret files.
+9. Execute workflows/suites only when authorized.
 
-Return command/report mapping, rollback, artifact handling, and remaining gates.
+Return baseline evidence or gaps, command/report mapping, architecture-gate results, rollback, artifact handling, and remaining gates.

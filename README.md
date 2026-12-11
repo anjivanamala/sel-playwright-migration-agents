@@ -4,13 +4,14 @@ Focused GitHub Copilot custom agents for migrating Selenium + Java 21 + Cucumber
 
 ## Agent workflow
 
-1. framework-inventory maps the source framework and marks items live, likely dead, or uncertain.
-2. migration-coordinator turns the inventory into bounded work packets and dispatches them.
-3. dead-code-cleanup proposes exact removals and waits for approval before deleting only approved items.
-4. playwright-foundation establishes the target toolchain and local runner.
-5. vault-wiring maps approved secret references across config, prod, and non-prod without handling values.
-6. bdd-port, ui-object-port, fixtures-lifecycle-port, data-auth-port, and ci-reporting-port implement their assigned concerns.
-7. parity-reviewer reviews scenario equivalence; failure-triage provides read-only diagnosis.
+1. framework-inventory maps the source framework and available baseline artifacts; it does not run the suite.
+2. ci-reporting-port captures or normalizes source outcomes by scenario ID from existing reports, or requests authorization for a baseline run.
+3. migration-coordinator plans bounded packets and requires baseline evidence for the pilot or records an approved exception.
+4. dead-code-cleanup proposes exact removals and waits for approval before deleting only approved items.
+5. playwright-foundation establishes the target toolchain and local architecture checks; ci-reporting-port wires those checks into CI.
+6. vault-wiring maps approved secret references across config, prod, and non-prod without handling values.
+7. bdd-port, ui-object-port, fixtures-lifecycle-port, test-data-port, authentication-port, and ci-reporting-port implement their assigned concerns.
+8. parity-reviewer compares source baseline and target evidence; failure-triage provides read-only diagnosis.
 
 ## Profile and skill structure
 
@@ -30,8 +31,8 @@ The prompts folder contains one copyable, scope-aware prompt for each custom age
 
 ## Migration principles
 
-- Migrate incrementally by live module or feature slice; preserve scenario IDs and keep Selenium runnable through the agreed parity window.
-- Keep Gherkin business-focused, steps thin, pages compositional, and fixture scopes explicit.
+- Migrate incrementally by live module or feature slice; preserve scenario IDs, capture the Selenium baseline, and keep Selenium runnable through the agreed parity window.
+- Keep Gherkin business-focused, steps thin, pages compositional, and fixture scopes explicit. Use the shared playwright-bdd createBdd(test) fixture style.
 - Prefer approved API data setup and cleanup where available; keep UI for behavior under test.
 - AI never changes a test verdict. AI-authored changes require human review.
 - Cleanup and secret-manifest edits are approval-gated. Never publish secret values.

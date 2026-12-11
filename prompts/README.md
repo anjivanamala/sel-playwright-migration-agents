@@ -1,6 +1,6 @@
 # Reusable SDET Prompts
 
-These prompts are designed for the 12 focused GitHub Copilot agents in .github/agents. Select the named custom agent in Copilot Chat, fill in the bracketed fields, and include the relevant task packet and evidence.
+These prompts are designed for the 13 focused GitHub Copilot agents in .github/agents. Select the named custom agent in Copilot Chat, fill in the bracketed fields, and include the relevant task packet and evidence.
 
 ## Before sending
 
@@ -21,8 +21,9 @@ These prompts are designed for the 12 focused GitHub Copilot agents in .github/a
 | BDD Port — assigned scenarios and step glue | [prompts/bdd-port.md](bdd-port.md) |
 | UI Object Port — page objects and components | [prompts/ui-object-port.md](ui-object-port.md) |
 | Fixtures and Lifecycle Port — scenario runtime | [prompts/fixtures-lifecycle-port.md](fixtures-lifecycle-port.md) |
-| Data and Auth Port — test data and authentication | [prompts/data-auth-port.md](data-auth-port.md) |
-| CI and Reporting Port — runner and pipelines | [prompts/ci-reporting-port.md](ci-reporting-port.md) |
+| Test Data Port — data services and cleanup | [prompts/test-data-port.md](test-data-port.md) |
+| Authentication Port — identity and login setup | [prompts/authentication-port.md](authentication-port.md) |
+| CI and Reporting Port — baseline and pipelines | [prompts/ci-reporting-port.md](ci-reporting-port.md) |
 | Vault Wiring — secret reference mapping | [prompts/vault-wiring.md](vault-wiring.md) |
 | Parity Reviewer — scenario equivalence | [prompts/parity-reviewer.md](parity-reviewer.md) |
 | Failure Triage — read-only diagnosis | [prompts/failure-triage.md](failure-triage.md) |

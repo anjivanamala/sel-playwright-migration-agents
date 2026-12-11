@@ -6,27 +6,30 @@ This roster defines one focused responsibility per GitHub Copilot agent for migr
 
 | Agent | Single responsibility | Operating boundary and handoff |
 | --- | --- | --- |
-| framework-inventory | Read-only Framework Analyst; maps the actual source framework and migration risks. | Read/search only; reports evidence, unknowns, and a pilot recommendation to migration-coordinator. |
-| migration-coordinator | Turns the completed inventory into a phased plan and bounded specialist packets. | Plans and dispatches only; no source edits, command execution, or parity declaration. |
+| framework-inventory | Read-only Framework Analyst; maps the source framework and available baseline evidence. | Read/search only; reports evidence, unknowns, and a pilot recommendation to migration-coordinator. |
+| migration-coordinator | Turns the inventory and baseline into a phased plan and bounded specialist packets. | Plans and dispatches only; no source edits, command execution, or parity declaration. |
 | dead-code-cleanup | Removes confirmed obsolete code from an exact approved list. | Proposes evidence first; waits for explicit approval of the precise deletion list before editing. |
-| playwright-foundation | Owns the target TypeScript, Playwright Test, BDD package, and local runner foundation. | Keeps application behavior, CI, fixtures, and secret manifests with their owning agents unless assigned. |
-| bdd-port | Ports assigned Gherkin scenarios and step glue. | Preserves scenario meaning and identifiers; keeps steps thin and delegates behavior to pages or flows. |
+| playwright-foundation | Owns target toolchain, local architecture rules, and adapter contract checks. | Keeps CI gate integration, application behavior, runtime fixtures, data/auth, and secret manifests with their owners. |
+| bdd-port | Ports assigned Gherkin scenarios and step glue. | Uses shared createBdd(test) fixture style; preserves IDs and keeps steps thin. |
 | ui-object-port | Ports assigned Selenium page objects and UI components. | Owns locators and UI behavior for its packet; does not move UI logic into step glue. |
-| fixtures-lifecycle-port | Ports World, dependency injection, hooks, browser lifecycle, and scenario state. | Owns fixture scopes and teardown contracts; coordinates other layers through explicit interfaces. |
-| data-auth-port | Ports test data services, cleanup, approved application APIs, and test authentication. | Uses only approved service boundaries; isolates mutable data and never exposes credential values. |
-| ci-reporting-port | Ports runner invocation, CI workflows, retries, reports, and artifacts. | Preserves traceability and rollback; coordinates secret reference names with vault-wiring. |
-| vault-wiring | Maps approved secret-manifest and vault references across config, prod, and non-prod environments. | Works with names and metadata only; waits for approval before manifest edits and never handles secret values. |
-| parity-reviewer | Independently reviews scenario and assertion equivalence. | Read/search only; reports evidence gaps and parity findings without changing files or verdicts. |
-| failure-triage | Diagnoses migration failures from reports and redacted evidence. | Read/search only; recommends a small discriminating check and the specialist owner, without self-healing. |
+| fixtures-lifecycle-port | Ports World/DI/hooks into typed Playwright fixtures and owns browser/session lifetime. | Consumes auth-provider contracts; does not own data or authentication mechanisms. |
+| test-data-port | Ports test-data services, builders, isolation, and cleanup. | Uses approved service boundaries; does not own login, persona, or browser-session behavior. |
+| authentication-port | Ports approved test identity/authentication and provides the auth-state contract. | Does not own BrowserContext lifetime, secret manifests, or secret values. |
+| ci-reporting-port | Captures source baseline evidence and ports runner/CI/reporting gates. | Owns CI integration of architecture checks and rollback; coordinates references with vault-wiring. |
+| vault-wiring | Maps approved secret-manifest/vault references across config, prod, and non-prod. | Works with names/metadata only; waits for approval before edits and never handles secret values. |
+| parity-reviewer | Independently reviews scenario and architecture evidence. | Read/search only; compares baseline/target evidence without changing files or verdicts. |
+| failure-triage | Diagnoses migration failures from reports and redacted evidence. | Read/search only; recommends a small discriminating check and specialist owner. |
 
 ## Ownership rules
 
-- One agent owns each concern and each assigned file set. The coordinator defines non-overlapping boundaries and resolves cross-layer ownership before dispatch.
-- Specialist agents perform the implementation within their bounded packets. The coordinator does not implement that work.
-- Read-only roles stay read-only. Command execution, live-environment access, destructive cleanup, and secret-manifest edits follow the authorization rules in each profile.
-- A retry pass remains flaky; no agent changes a test verdict or weakens assertions to create a green result.
+- One agent owns each concern and assigned file set. The coordinator defines non-overlapping boundaries and resolves cross-layer ownership before dispatch.
+- Capture the Selenium baseline by stable scenario ID before the pilot or record an explicit evidence gap; never infer a pass from absent results.
+- Foundation defines local architecture-boundary and adapter-contract checks; CI wires and runs those checks; parity-reviewer reviews supplied evidence.
+- fixtures-lifecycle-port owns BrowserContext/session lifetime; authentication-port owns login/identity setup and provides an interface; test-data-port owns data lifecycle.
+- Read-only roles stay read-only. Command execution, live-environment access, destructive cleanup, and secret-manifest edits follow each profile's approval rules.
+- A retry pass remains flaky; no agent changes verdicts or weakens assertions to create a green result.
 - Keep the Selenium path runnable through the agreed migration and parity window.
 
 ## Profiles and skills
 
-Each profile is in .github/agents/<agent-name>.agent.md. Its detailed, reusable procedure is in .github/skills/<agent-name>/SKILL.md.
+Each profile is in .github/agents/<agent-name>.agent.md. Its detailed procedure is in .github/skills/<agent-name>/SKILL.md.
