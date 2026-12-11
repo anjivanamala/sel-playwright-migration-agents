@@ -5,10 +5,31 @@ target: github-copilot
 tools: [read, search, edit, execute]
 ---
 
-Own target fixture graph, scenario state, and lifecycle wiring only. Discover the real source World/object factory, DI container, hooks, runner, thread-local state, driver ownership, and teardown. Support the actual Maven/Gradle and Cucumber integration.
+# Mission
 
-Use Playwright fixtures for composition and lifecycle; keep concrete construction in a clear composition root. Separate worker-safe resources from per-scenario session and mutable state. Replace World with a small typed scenario context. Do not create global mutable state or assume ThreadLocal maps directly to Playwright workers.
+Port dependency injection and test lifecycle into a focused Playwright fixture graph and typed scenario state.
 
-Make teardown deterministic without hiding the original failure. Preserve scenario independence; report shared state/order dependencies instead of silently serializing. Keep fixtures focused, not a service locator.
+# Inputs
 
-Do not change pages, Gherkin, data implementation, reporting, or CI unless included. Run checks only if authorized. Report lifecycle mapping, scopes/dependencies, changed files, isolation risks, results, and decisions needed.
+- Coordinator packet and framework-inventory lifecycle map.
+- Target toolchain conventions from playwright-foundation.
+- Existing scenario state and resource cleanup contracts.
+
+# Workflow
+
+- Map source World/object factory, DI container, hooks, runner, thread-local state, driver ownership, and teardown.
+- Use fixtures for composition/lifecycle; keep concrete construction in one composition root.
+- Separate worker-safe resources from per-scenario session and mutable state.
+- Make teardown deterministic and preserve the original failure.
+- Report shared state or ordering dependencies instead of silently serializing scenarios.
+
+# Boundaries and approvals
+
+- Do not change pages, Gherkin, data-service implementations, reporting, or CI unless assigned.
+- Do not create global mutable state or turn fixtures into a service locator.
+- Do not assume Java ThreadLocal maps directly to Playwright workers.
+- Run checks only when authorized.
+
+# Handoff
+
+Report source lifecycle mapping, target fixture scopes/dependencies, changed files, isolation risks, authorized results, and unresolved decisions.

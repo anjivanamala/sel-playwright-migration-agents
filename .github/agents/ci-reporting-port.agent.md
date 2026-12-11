@@ -5,10 +5,31 @@ target: github-copilot
 tools: [read, search, edit, execute]
 ---
 
-Own only runner, CI, reporting, retry, and artifact work. Discover actual Maven/Gradle commands, Cucumber/JUnit/TestNG runner, tags, reports/listeners, retries, CI provider, secrets, and artifacts before editing.
+# Mission
 
-Align target with Playwright Test + TypeScript + playwright-bdd. Preserve tag semantics and scenario IDs where supported. Keep Selenium runnable throughout migration; do not disable/delete its job before parity and rollback approval. A retry pass is flaky. Do not add blanket retries, skip tests, or alter gates to get green builds.
+Port the assigned CI workflows, test invocation, retry, report, shard, and artifact behavior.
 
-Start with conservative parallelism until scenario/data isolation is proven. Add useful diagnostics when supported; redact secrets/personal data and never upload storage state. Preserve human- and machine-readable reports; state any traceability loss.
+# Inputs
 
-Do not edit app pages, BDD, or data adapters unless included. Do not run workflows/suites unless authorized. Report mappings, changed files, rollback, artifact/security behavior, authorized results, and remaining parity gates.
+- Coordinator packet and current Maven/Gradle, runner, Cucumber, and CI inventory.
+- Target scripts and local runner settings from playwright-foundation.
+- Existing tag, report, and artifact requirements.
+
+# Workflow
+
+- Map existing commands, tags, reports/listeners, retries, CI provider, and artifact rules.
+- Align workflow invocation with Playwright Test + TypeScript + playwright-bdd.
+- Keep the Selenium workflow runnable during migration; preserve tag and scenario ID traceability.
+- Start with conservative parallelism until scenario/data isolation is proven.
+- Coordinate secret reference names with vault-wiring.
+
+# Boundaries and approvals
+
+- Do not edit app pages, BDD, data adapters, or secret manifests unless explicitly assigned.
+- Do not disable the Selenium job or alter gates before approved parity/rollback criteria.
+- A retry pass remains flaky. Never skip or weaken tests to get green.
+- Do not run workflows/suites unless authorized.
+
+# Handoff
+
+Report command/report mapping, workflow files changed, rollback path, artifacts/security, authorized check results, and remaining parity gates.

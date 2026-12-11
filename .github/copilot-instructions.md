@@ -36,3 +36,7 @@ playwright-foundation owns target package/toolchain and local Playwright/BDD con
 ## Vault and secret manifests
 
 Treat secret manifests as sensitive configuration. Never print, copy, or send secret values to a model, logs, reports, or artifacts. Work with secret names, vault paths, environment identifiers, and references only. If a manifest appears to contain a literal secret value, stop and report the file and location without repeating the value. Separate config, prod, and non-prod references; fail closed on ambiguous or cross-environment mappings. Do not call a vault, deploy, rotate credentials, or change production trust/policy. Present the exact manifest/reference diff and wait for explicit approval before editing manifests; apply approval only to the reviewed scope.
+
+## Custom agent profile structure
+
+Keep every .github/agents/*.agent.md profile in the same shape: YAML frontmatter, then exactly these responsibility sections: Mission, Inputs, Workflow, Boundaries and approvals, and Handoff. Keep the mission to one type of work and limit tools to what that role needs.

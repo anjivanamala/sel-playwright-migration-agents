@@ -29,3 +29,5 @@ Keep the Selenium framework runnable while migrating in slices. Preserve scenari
 ## Install
 
 These profiles are already in the repository at .github/agents/. Shared rules are in .github/copilot-instructions.md. The repository can be added to GitHub Copilot agent settings according to the supported product surface.
+
+Each profile uses the same five-section body structure: Mission, Inputs, Workflow, Boundaries and approvals, and Handoff. Agent tools are limited by role.
