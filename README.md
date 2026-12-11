@@ -24,6 +24,10 @@ Each agent has one corresponding project skill at .github/skills/<agent-name>/SK
 - [Agent roster](docs/AGENT_ROSTER.md)
 - [Migration workflow](docs/MIGRATION_WORKFLOW.md)
 
+## Reusable SDET prompts
+
+The prompts folder contains one copyable, scope-aware prompt for each custom agent. Start at [prompts/README.md](prompts/README.md).
+
 ## Migration principles
 
 - Migrate incrementally by live module or feature slice; preserve scenario IDs and keep Selenium runnable through the agreed parity window.
