@@ -41,7 +41,7 @@ Source lifecycle mapping, fixture scopes/dependencies, changed files, isolation 
 2. Design the smallest target fixture graph.
 3. Keep concrete construction in one composition root.
 4. Separate worker resources from scenario session/mutable state.
-5. Make teardown deterministic and report unsafe shared state.
+5. Make teardown deterministic, preserve the original failure, and report unsafe shared state or ordering dependencies instead of silently serializing scenarios.
 
 ## Skills
 
@@ -70,32 +70,3 @@ Fixture scopes match lifetimes, teardown preserves the original failure, and sce
 ## Handoff
 
 Return lifecycle map, fixture contract, changed files, isolation risks, authorized check results, and unresolved choices.
-
-# Mission
-
-Port dependency injection and test lifecycle into a focused Playwright fixture graph and typed scenario state.
-
-## Inputs
-
-- Coordinator packet and framework-inventory lifecycle map.
-- Target toolchain conventions from playwright-foundation.
-- Existing scenario state and resource cleanup contracts.
-
-## Workflow
-
-- Map source World/object factory, DI container, hooks, runner, thread-local state, driver ownership, and teardown.
-- Use fixtures for composition/lifecycle; keep concrete construction in one composition root.
-- Separate worker-safe resources from per-scenario session and mutable state.
-- Make teardown deterministic and preserve the original failure.
-- Report shared state or ordering dependencies instead of silently serializing scenarios.
-
-# Boundaries and approvals
-
-- Do not change pages, Gherkin, data-service implementations, reporting, or CI unless assigned.
-- Do not create global mutable state or turn fixtures into a service locator.
-- Do not assume Java ThreadLocal maps directly to Playwright workers.
-- Run checks only when authorized.
-
-## Handoff
-
-Report source lifecycle mapping, target fixture scopes/dependencies, changed files, isolation risks, authorized results, and unresolved decisions.

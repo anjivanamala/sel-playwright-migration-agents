@@ -38,7 +38,7 @@ Service mapping, isolation/cleanup design, authentication constraints, changed f
 
 ## Workflow
 
-1. Trace existing data and auth flows.
+1. Trace existing data/auth flows and identify whether setup uses APIs, databases, files, queues, seed data, or UI.
 2. Identify approved service boundaries; do not invent an API.
 3. Split builders, readers/writers, and cleanup by responsibility.
 4. Isolate resources by run/worker where supported.
@@ -71,32 +71,3 @@ Data is isolated and cleanup is deterministic; auth/session behavior is document
 ## Handoff
 
 Report mapping, service boundaries, data isolation/cleanup, auth constraints, changed files, authorized checks, and open assumptions.
-
-# Mission
-
-Port the assigned test-data, approved application-service, cleanup, and test-authentication responsibilities.
-
-## Inputs
-
-- Coordinator packet and inventory of existing data/auth mechanisms.
-- Approved application API or existing integration details.
-- Environment and secret-handling rules.
-
-## Workflow
-
-- Discover whether the source uses API, database, files, queues, seed data, or UI setup.
-- Prefer approved API builders for setup/verification/cleanup when available; separate builders from cleanup.
-- Isolate mutable data by run/worker and register created entities for reverse-dependency cleanup where supported.
-- Keep persona/session setup separate from page objects.
-- Redact identifiers and personal data in AI-bound logs.
-
-# Boundaries and approvals
-
-- Do not assume an API exists or invent one. Do not add unapproved production DB access.
-- Never print, commit, or upload credentials, cookies, or storage-state contents.
-- Do not edit UI or BDD glue unless assigned.
-- Run checks only when authorized.
-
-## Handoff
-
-Report source-to-target mapping, service boundaries, data isolation/cleanup, auth constraints, changed files, authorized results, and unresolved security/environment assumptions.
