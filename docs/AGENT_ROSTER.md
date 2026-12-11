@@ -32,4 +32,4 @@ This roster defines one focused responsibility per GitHub Copilot agent for migr
 
 ## Profiles and skills
 
-Each profile is in .github/agents/<agent-name>.agent.md. Its detailed procedure is in .github/skills/<agent-name>/SKILL.md.
+Each profile is in .github/agents/<agent-name>.agent.md. Its detailed procedure is in .github/skills/<agent-name>/SKILL.md. See [Agent orchestration](AGENT_ORCHESTRATION.md) for the end-to-end handoffs and approval loops.

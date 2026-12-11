@@ -24,6 +24,7 @@ Each agent has one corresponding project skill at .github/skills/<agent-name>/SK
 - [Architecture and decision log](docs/DECISION_LOG.md)
 - [Agent roster](docs/AGENT_ROSTER.md)
 - [Migration workflow](docs/MIGRATION_WORKFLOW.md)
+- [Agent orchestration diagram](docs/AGENT_ORCHESTRATION.md)
 
 ## Reusable SDET prompts
 
