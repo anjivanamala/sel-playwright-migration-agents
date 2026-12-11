@@ -18,6 +18,12 @@ Every profile in .github/agents follows the repository's role template: Role, Go
 
 Each agent has one corresponding project skill at .github/skills/<agent-name>/SKILL.md. Profiles explicitly point to their skill; skills carry the detailed procedure.
 
+## Design documents
+
+- [Architecture and decision log](docs/DECISION_LOG.md)
+- [Agent roster](docs/AGENT_ROSTER.md)
+- [Migration workflow](docs/MIGRATION_WORKFLOW.md)
+
 ## Migration principles
 
 - Migrate incrementally by live module or feature slice; preserve scenario IDs and keep Selenium runnable through the agreed parity window.
