@@ -5,6 +5,8 @@ const errors = [];
 const eventNames = new Set(["session_start", "session_end", "tool_call", "tool_result", "tool_failure", "agent_stop"]);
 const runOutcomes = new Set(["completed", "partial", "blocked", "failed", "approval_needed"]);
 const reviewOutcomes = new Set(["accepted", "rework", "rejected", "pending"]);
+const evaluationOutcomes = new Set(["passed", "failed", "inconclusive", "not_run"]);
+const approvalDecisions = new Set(["accepted", "rework", "rejected", "pending"]);
 const scopes = new Set(["in_scope", "out_of_scope", "deferred"]);
 const sourceStatuses = new Set(["passed", "failed", "skipped", "not_run", "unknown"]);
 const targetStatuses = new Set(["passed", "failed", "skipped", "pending", "not_run", "unknown"]);
@@ -253,7 +255,10 @@ function validateRows(rows, type) {
     if (type === "run") {
       if (row.outcome && !runOutcomes.has(row.outcome)) errors.push(label + " has invalid outcome " + row.outcome);
       if (row.review_outcome && !reviewOutcomes.has(row.review_outcome)) errors.push(label + " has invalid review_outcome " + row.review_outcome);
-      for (const field of ["input_tokens", "output_tokens", "review_minutes"]) {
+      if (row.eval_outcome && !evaluationOutcomes.has(row.eval_outcome)) errors.push(label + " has invalid eval_outcome " + row.eval_outcome);
+      if (row.approval_decision && !approvalDecisions.has(row.approval_decision)) errors.push(label + " has invalid approval_decision " + row.approval_decision);
+      if (row.eval_findings_count && !Number.isInteger(Number(row.eval_findings_count))) errors.push(label + " has invalid eval_findings_count");
+      for (const field of ["input_tokens", "output_tokens", "review_minutes", "eval_findings_count"]) {
         if (row[field] && (!Number.isFinite(Number(row[field])) || Number(row[field]) < 0)) errors.push(label + " has invalid " + field);
       }
       for (const field of ["started_at", "ended_at"]) {
@@ -310,7 +315,16 @@ function deriveRuns(events) {
       output_tokens: "",
       review_outcome: "",
       review_minutes: "",
-      change_ref: ""
+      change_ref: "",
+      eval_suite_id: "",
+      eval_suite_version: "",
+      dataset_id: "",
+      dataset_version: "",
+      evaluator_version: "",
+      eval_outcome: "",
+      eval_findings_count: "",
+      eval_findings_ref: "",
+      approval_decision: ""
     };
   });
 }
@@ -333,6 +347,12 @@ function buildReport(events, runs, scenarios) {
   const medianDuration = durations.length ? (durations.length % 2 ? durations[(durations.length - 1) / 2] : (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2) : null;
   rows.push("- Run duration (median/mean): " + (durations.length ? medianDuration.toFixed(1) + " / " + (durations.reduce((sum, value) => sum + value, 0) / durations.length).toFixed(1) + " seconds across " + durations.length + " measured runs" : "not supplied"));
   rows.push("- Review outcomes: " + ["accepted", "rework", "rejected", "pending"].map(value => value + " " + runs.filter(r => r.review_outcome === value).length).join(", "));
+  const evaluatedRuns = runs.filter(r => r.eval_outcome);
+  rows.push("- Evaluation outcomes: " + (evaluatedRuns.length ? ["passed", "failed", "inconclusive", "not_run"].map(value => value + " " + evaluatedRuns.filter(r => r.eval_outcome === value).length).join(", ") : "not supplied"));
+  const findingsRows = evaluatedRuns.filter(r => r.eval_findings_count !== undefined && r.eval_findings_count !== "");
+  rows.push("- Recorded eval findings: " + (findingsRows.length ? findingsRows.reduce((sum, r) => sum + (Number(r.eval_findings_count) || 0), 0) + " across " + findingsRows.length + " runs with a supplied count" : "not supplied"));
+  const decidedRuns = runs.filter(r => r.approval_decision);
+  rows.push("- Human eval decisions: " + (decidedRuns.length ? ["accepted", "rework", "rejected", "pending"].map(value => value + " " + decidedRuns.filter(r => r.approval_decision === value).length).join(", ") : "not supplied"));
   const reviewMinutes = runs.filter(r => r.review_minutes !== "").reduce((sum, r) => sum + (Number(r.review_minutes) || 0), 0);
   rows.push("- Recorded human review time: " + (runs.some(r => r.review_minutes !== "") ? reviewMinutes + " minutes" : "not supplied"));
 
@@ -344,8 +364,8 @@ function buildReport(events, runs, scenarios) {
   const tokenSources = Array.from(new Set(tokenRows.map(r => r.token_source).filter(Boolean)));
   if (tokenSources.length) rows.push("- Token sources: " + tokenSources.map(source => source + " " + tokenRows.filter(r => r.token_source === source).length).join(", "));
   rows.push("");
-  rows.push("| Run | Task | Agent | Profile | Design | Outcome | Duration (s) | Input tokens | Output tokens | Tool events | Command events | Observed read paths |");
-  rows.push("| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+  rows.push("| Run | Task | Agent | Profile | Design | Outcome | Duration (s) | Input tokens | Output tokens | Eval suite | Dataset | Evaluator | Eval | Findings | Approval | Tool events | Command events | Observed read paths |");
+  rows.push("| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: |");
   for (const run of runs) {
     const group = groups.get(run.run_id) || [];
     const duration = durationFor(run, group);
@@ -362,10 +382,14 @@ function buildReport(events, runs, scenarios) {
     rows.push("| " + [
       run.run_id, run.task_id, run.agent_name, run.profile_revision, run.design_revision, run.outcome,
       duration === null ? "—" : duration.toFixed(1),
-      run.input_tokens, run.output_tokens, toolEvents, commandEvents, reads.size
+      run.input_tokens, run.output_tokens,
+      run.eval_suite_id ? run.eval_suite_id + (run.eval_suite_version ? "@" + run.eval_suite_version : "") : "",
+      run.dataset_id ? run.dataset_id + (run.dataset_version ? "@" + run.dataset_version : "") : "",
+      run.evaluator_version, run.eval_outcome, run.eval_findings_count, run.approval_decision,
+      toolEvents, commandEvents, reads.size
     ].map(escapeCell).join(" | ") + " |");
   }
-  if (!runs.length) rows.push("| — | — | No run ledger supplied | — | — | — | — | — | — | " + events.filter(e => e.tool_name).length + " | " + events.filter(e => e.command_tool === true || /execute|shell|bash|powershell/i.test(e.tool_name || "")).length + " | — |");
+  if (!runs.length) rows.push("| — | — | No run ledger supplied | — | — | — | — | — | — | — | — | — | — | — | — | " + events.filter(e => e.tool_name).length + " | " + events.filter(e => e.command_tool === true || /execute|shell|bash|powershell/i.test(e.tool_name || "")).length + " | — |");
 
   rows.push("", "## Scenario outcomes", "");
   const inScope = scenarios.filter(s => s.scope === "in_scope");

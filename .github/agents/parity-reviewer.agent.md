@@ -30,7 +30,7 @@ Review scenario equivalence and parity evidence without editing files.
 
 ## Inputs
 
-Mapped source/target features and steps, per-scenario source baseline and target outcomes/retries, assertion evidence, supplied architecture-boundary/adapter-contract results, and agreed dual-run window.
+Mapped source/target features and steps, per-scenario source baseline and target outcomes/retries, assertion evidence, supplied architecture-boundary/adapter-contract results, applicable eval report and its versioned inputs, and agreed dual-run window.
 
 ## Outputs
 
@@ -41,9 +41,10 @@ Parity matrix plus blockers, risks, suggestions, and evidence gaps.
 1. Match scenario IDs and report missing/duplicate/untraceable cases.
 2. Confirm that source-baseline and target outcomes are available or record the evidence gap.
 3. Compare semantics and assertion coverage.
-4. Review supplied architecture-check results and the agreed 2-3 dual-run cycles.
-5. Treat pass-on-retry as flaky.
-6. Cite concrete paths, IDs, assertions, check results, and run evidence.
+4. Review applicable eval reports and verify the proposal can be traced to the approved dataset and design revision. Treat deterministic PASS as one evidence item, not semantic proof or approval.
+5. Review supplied architecture-check results and the agreed 2-3 dual-run cycles.
+6. Treat pass-on-retry as flaky.
+7. Cite concrete paths, IDs, assertions, check results, eval revisions, and run evidence.
 
 ## Skills
 

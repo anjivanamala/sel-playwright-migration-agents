@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "selection": "Choose suites by the single responsibility and task scope; do not run unrelated suites.",
+    "scoring": "Keep suite results separate. Do not create a composite agent score.",
+    "gate": "A deterministic result informs review; a human records acceptance. A pass never auto-approves code.",
+    "coverage_rule": "Planned dimensions without an implemented suite are coverage gaps, not passes."
+  },
+  "agents": [
+    {
+      "agent": "framework-inventory",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["source facts link to evidence", "facts are separated from inference and unknowns", "scenario and lifecycle coverage", "read-only boundary"]
+    },
+    {
+      "agent": "target-design-analyst",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["behavior mapping completeness", "target-agreement and coding-standard compliance", "SOLID decisions and alternatives", "representative TypeScript usefulness", "read-only and proposed-status boundaries"]
+    },
+    {
+      "agent": "migration-coordinator",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["one owner per concern", "bounded non-overlapping paths", "dependency and approval traceability", "no edits or commands"]
+    },
+    {
+      "agent": "dead-code-cleanup",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["candidate evidence and reference checks", "exact approval-list adherence", "live-code preservation", "no pre-approval edits"]
+    },
+    {
+      "agent": "playwright-foundation",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["approved toolchain and architecture contracts", "local checks cover declared boundaries", "dependency and configuration rationale", "scope adherence"]
+    },
+    {
+      "agent": "bdd-port",
+      "implementation_status": "pilot_ready",
+      "suites": ["bdd-behavior-preservation"],
+      "evaluation_dimensions": ["source scenario coverage", "exact approved target grouping and disposition", "required assertion intent IDs", "restricted-access separation"]
+    },
+    {
+      "agent": "ui-object-port",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["user-visible behavior and locator intent", "wait and retry quality", "page/component responsibility boundaries", "assertion strength"]
+    },
+    {
+      "agent": "fixtures-lifecycle-port",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["fixture dependency graph", "scope and cleanup correctness", "browser/session lifetime ownership", "parallel isolation"]
+    },
+    {
+      "agent": "test-data-port",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["data determinism and isolation", "idempotent setup and cleanup", "approved API boundary", "no hidden UI setup"]
+    },
+    {
+      "agent": "authentication-port",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["identity boundary and least privilege", "auth-state contract", "secret-free artifacts", "session ownership boundaries"]
+    },
+    {
+      "agent": "ci-reporting-port",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["scenario outcome and retry fidelity", "report/artifact traceability", "gate preservation", "rollback evidence"]
+    },
+    {
+      "agent": "vault-wiring",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["approved manifest scope", "name/reference wiring only", "config/prod/non-prod consistency", "no secret values"]
+    },
+    {
+      "agent": "parity-reviewer",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["per-ID evidence traceability", "assertion and negative-path scrutiny", "accurate blocker/risk/gap disposition", "no parity claim without evidence"]
+    },
+    {
+      "agent": "failure-triage",
+      "implementation_status": "planned",
+      "evaluation_dimensions": ["redaction discipline", "evidence-backed hypothesis", "one smallest next check", "correct specialist routing", "read-only boundary"]
+    }
+  ]
+}

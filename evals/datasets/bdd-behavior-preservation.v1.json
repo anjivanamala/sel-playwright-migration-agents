@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "suite_id": "bdd-behavior-preservation",
+  "suite_version": "1.0.0",
+  "dataset_id": "synthetic-customer-search",
+  "dataset_version": "1.0.0",
+  "evaluated_agent": "bdd-port",
+  "reference_design_revision": "BDD-PILOT-1",
+  "cases": [
+    {
+      "case_id": "equivalent-searches-parameterized",
+      "source_scenarios": [
+        {
+          "scenario_id": "customer-search-existing",
+          "expected_target_scenario_id": "customer-search-parameterized",
+          "expected_disposition": "parameterized",
+          "required_assertions": [
+            {
+              "assertion_id": "customer.results.visible",
+              "intent": "Matching customer results are visible."
+            }
+          ]
+        },
+        {
+          "scenario_id": "customer-lookup-find",
+          "expected_target_scenario_id": "customer-search-parameterized",
+          "expected_disposition": "parameterized",
+          "required_assertions": [
+            {
+              "assertion_id": "customer.results.visible",
+              "intent": "Matching customer results are visible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "restricted-search-remains-isolated",
+      "source_scenarios": [
+        {
+          "scenario_id": "customer-search-restricted",
+          "expected_target_scenario_id": "restricted-customer-search",
+          "expected_disposition": "kept_separate",
+          "must_not_share_target_with": [
+            "customer-search-existing",
+            "customer-lookup-find"
+          ],
+          "required_assertions": [
+            {
+              "assertion_id": "customer.authorization.boundary_enforced",
+              "intent": "Results exclude records outside the user's authorization."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

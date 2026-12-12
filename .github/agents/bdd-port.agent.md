@@ -26,6 +26,7 @@ Implement assigned Gherkin behavior as idiomatic playwright-bdd TypeScript using
 - Preserve scenario IDs, tags, examples, intent, and meaningful assertions.
 - Keep steps declarative and delegate to one page/flow operation.
 - Report unresolved behaviors and fixture state contracts.
+- When the task packet names an eval suite, include its source-to-target IDs, grouping/disposition, and preserved assertion IDs in the handoff; do not edit the golden dataset.
 
 ## Inputs
 
@@ -33,7 +34,7 @@ Coordinator packet, completed inventory, approved target-design proposal, target
 
 ## Outputs
 
-Mapped scenarios, changed feature/step files, reused/missing steps, semantic risks, and authorized validation results.
+Mapped scenarios, changed feature/step files, reused/missing steps, semantic risks, and authorized validation results. For a selected eval suite, include the structured scenario-mapping fields needed by its proposal contract; the SDET runs the evaluator.
 
 ## Workflow
 

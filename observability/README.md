@@ -28,7 +28,7 @@ Hook support differs across Copilot surfaces. Confirm the target client supports
 
 ## Record run and scenario outcomes
 
-Copy the CSV examples and have the SDET fill one row per agent run and one row per source scenario. Use stable scenario IDs and explicit `unknown`, `pending`, or `not_assessed` values when evidence is unavailable. The run ledger can record input/output token counts and their source, review outcome, elapsed time, and a PR/commit reference. Record review outcome from human review evidence, not the agent's own completion claim.
+Copy the CSV examples and have the SDET fill one row per agent run and one row per source scenario. Use stable scenario IDs and explicit `unknown`, `pending`, or `not_assessed` values when evidence is unavailable. The run ledger can record input/output token counts and their source, review outcome, elapsed time, a PR/commit reference, the selected eval suite and dataset IDs/versions, evaluator version, eval outcome, finding count/report reference, and human approval decision. Record review and approval from human evidence, not the agent's own completion claim. An eval pass never fills in human approval automatically.
 
 Generate a report with:
 
@@ -36,7 +36,7 @@ Generate a report with:
 node observability/scripts/migration-observability.mjs report --events .migration-observability/agent-events.jsonl --runs migration-runs.csv --scenarios scenario-ledger.csv --out migration-report.md
 ```
 
-The report shows run outcomes, available token totals, wall-clock duration spans, review outcomes/time, tool-event counts, counts of observed read paths, and scenario parity totals. Resumed sessions can include idle time in the wall-clock duration. It does not include path names in the summary.
+The report shows run outcomes, available token totals, wall-clock duration spans, review and eval outcomes, human approval decisions, tool-event counts, counts of observed read paths, and scenario parity totals. Resumed sessions can include idle time in the wall-clock duration. It does not include path names in the summary.
 
 ## Validate approval and file scope
 
@@ -58,3 +58,6 @@ Allowed paths are exact repository-relative paths or directory prefixes ending i
 - The scenario report measures supplied statuses; it cannot prove semantic parity or SOLID compliance. The SDET and parity-reviewer assess the behavior evidence.
 - Tool-event logs are diagnostic metadata, not a complete audit of file access. For Copilot Enterprise environments, an administrator may separately evaluate built-in OpenTelemetry export; capture only the minimum approved data.
 - GitHub branch rules and required checks are configured in repository settings, not by these scripts. No GitHub SDK, API token, custom agent, or external telemetry backend is required for local reporting.
+
+
+The new evaluation columns are optional when reading older run ledgers. Leave unavailable token/eval measurements blank; the report marks missing eval coverage as not supplied rather than treating it as a pass.

@@ -15,4 +15,6 @@ description: Use when porting assigned Cucumber Gherkin scenarios and step defin
 8. Report unresolved behavior instead of inventing implementation.
 9. Run generation/type/focused checks only when authorized.
 
+When the packet names an eval suite, return its source-to-target IDs, target grouping/disposition, and preserved assertion IDs in the handoff. Do not edit the eval dataset or claim the evaluator passed; the SDET prepares the proposal and runs the local evaluator.
+
 Return source-to-target IDs and reused/new/missing step mapping.

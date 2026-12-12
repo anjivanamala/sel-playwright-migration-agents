@@ -82,6 +82,19 @@ Before dispatch, confirm the packet’s prerequisites and required approvals:
 
 Approval for one item does not authorize another. If an agent finds that the approved contract or scope is insufficient, stop that slice, record the gap, and route it for a design decision.
 
+## Evaluate each bounded work slice
+
+Use the [eval catalog](../evals/catalog.json) to select only the suite that matches the agent and task. The catalog distinguishes implemented pilots from planned coverage; a planned eval is not a completed check.
+
+1. Keep the approved design and reference dataset version fixed for the task.
+2. Run the Copilot agent manually with its bounded packet. No eval script invokes Copilot.
+3. Save the structured agent handoff using the selected suite's contract. Keep source code and sensitive values out of the proposal artifact.
+4. Run the deterministic evaluator locally and save its JSON report. The current BDD pilot checks source IDs, exact target grouping/disposition, and required assertion IDs. It does not execute or prove the Playwright implementation.
+5. Have the SDET/parity-reviewer inspect source evidence, generated features/steps, and any semantic risks. A deterministic pass is evidence, not approval; record acceptance/rework/rejection separately.
+6. Record the suite, dataset, evaluator, agent-profile revisions, result path, and human decision in the run ledger.
+
+Do not average scores across agents or let an LLM judge override a failed critical check. A semantic judge, if introduced later, is advisory; human evidence review remains the acceptance decision. See the [Evals guide](../evals/README.md) for the runnable pilot and extension rules.
+
 ## Observability and governance tooling
 
 The repository includes an optional [SDK-free toolkit](../observability/README.md) for agent tool-event metadata, run summaries, scenario outcomes, and task-packet validation. Copy it into the migration workspace and run it locally or from existing CI; it makes no GitHub API calls.

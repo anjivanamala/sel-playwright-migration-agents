@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BDD behavior preservation proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "agent_name",
+    "agent_profile_revision",
+    "design_revision",
+    "scenario_mappings"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "agent_name": { "const": "bdd-port" },
+    "agent_profile_revision": { "type": "string", "minLength": 1 },
+    "design_revision": { "type": "string", "minLength": 1 },
+    "scenario_mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "source_scenario_id",
+          "target_scenario_id",
+          "disposition",
+          "preserved_assertion_ids"
+        ],
+        "properties": {
+          "case_id": { "type": "string", "minLength": 1 },
+          "source_scenario_id": { "type": "string", "minLength": 1 },
+          "target_scenario_id": { "type": "string", "minLength": 1 },
+          "disposition": {
+            "type": "string",
+            "enum": ["preserved", "parameterized", "kept_separate"]
+          },
+          "preserved_assertion_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

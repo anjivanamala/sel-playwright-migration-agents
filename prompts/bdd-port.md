@@ -14,4 +14,6 @@ Keep steps declarative and thin. Put no locators, browser actions, waits, data s
 
 Run generation/type/focused checks only with explicit authorization: [VALIDATION AUTHORIZATION].
 
+If this packet names an eval suite, include its source-to-target IDs, target grouping/disposition, and preserved assertion IDs in your handoff. Do not edit the golden eval dataset or claim an eval pass. The SDET will prepare the proposal artifact and run the local evaluator.
+
 Return behavior mapping, reused/new/missing steps, changed files, design deviations, risks, authorized results, and unresolved contracts.

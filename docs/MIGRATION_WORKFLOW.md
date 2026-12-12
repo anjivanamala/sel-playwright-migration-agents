@@ -52,14 +52,22 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 - bdd-port implements Gherkin behavior using the approved createBdd(test) fixture style and thin step glue.
 - Agents preserve behavior, IDs, and assertion intent, not one-to-one Java classes or methods.
 
-## 8. Review parity and quality evidence
+## 8. Evaluate the bounded change
+
+- Select only the role-specific suite that applies from the [eval catalog](../evals/catalog.json). The catalog marks the BDD behavior-preservation suite as the first deterministic pilot and other agent coverage as planned.
+- Run the Copilot agent manually; the local evaluator does not invoke an agent, use a GitHub SDK/API, or make model calls.
+- For the BDD pilot, the SDET supplies the structured handoff and the runner checks source-scenario coverage, exact approved target grouping/disposition, and required assertion IDs.
+- Treat a pass as a deterministic contract check only. It does not execute Playwright, prove semantic parity, or auto-approve code. The SDET/parity-reviewer inspects implementation and source evidence and records the human decision separately.
+- Save the report and record suite/dataset/evaluator/profile revisions, outcome, findings reference, and approval decision in the run ledger. Do not invent token counts.
+
+## 9. Review parity and quality evidence
 
 - Compare per-scenario target outcomes with the Selenium baseline across the agreed dual-run window. Generate the local observability report from agent events, run ledger, and normalized scenario ledger when available.
 - parity-reviewer checks behavior, meaningful assertions, data/setup, cleanup, tags, retries/flakiness, architecture checks, and evidence gaps.
 - Compilation, one run, a happy path, or retry success alone does not prove parity.
 - Keep Selenium runnable until approved parity and rollback criteria are met.
 
-## 9. Triage and close
+## 10. Triage and close
 
 - failure-triage reads redacted evidence and recommends a small next check and owner; the owning specialist implements the authorized fix.
 - Handoffs record design version, behavior mapping, files changed, validation actually run, parity evidence, risks, and unresolved decisions.

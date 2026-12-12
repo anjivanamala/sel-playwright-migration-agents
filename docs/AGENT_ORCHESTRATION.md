@@ -32,6 +32,16 @@ flowchart TD
         REPORTER["Local report script<br/>wall-clock span, tokens, tool counts, parity"]
     end
 
+    subgraph EVALS["Role-specific evaluations"]
+        EVALSELECT["SDET selects an applicable suite<br/>or records an eval coverage gap"]
+        EVALHANDOFF["SDET captures structured agent handoff<br/>against the versioned reference"]
+        EVALRUNNER["Local deterministic evaluator<br/>checks declared contracts"]
+        EVALREPORT["Versioned eval report<br/>suite, dataset, evaluator, profile revisions"]
+        EVALDECISION{"SDET / maintainer decision?"}
+        EVALHOLD["Rejected or incomplete<br/>hold and record the reason"]
+        EVALRUNNER --> EVALREPORT --> EVALDECISION
+    end
+
     USER --> COORD --> INVQ
     INVQ -->|No| ANALYST --> INVENTORY --> COORD
     INVQ -->|Yes| BASE
@@ -70,7 +80,13 @@ flowchart TD
     end
 
     PACKETS --> PACKETMETA
-    PACKETMETA --> AGENTRUN
+    PACKETMETA --> EVALSELECT
+    EVALSELECT --> AGENTRUN
+    AGENTRUN -. if an eval suite was selected .-> EVALHANDOFF
+    EVALREPORT --> RUNLEDGER
+    EVALDECISION -->|Accept| GOVCHECK
+    EVALDECISION -->|Rework| ROUTE
+    EVALDECISION -->|Reject| EVALHOLD
     AGENTRUN --> HOOK
     PACKETMETA --> GOVCHECK
     CHANGED --> GOVCHECK
@@ -133,9 +149,9 @@ flowchart TD
     classDef approval fill:#fff3cd,stroke:#a87900,color:#222;
     classDef readonly fill:#e8f1ff,stroke:#3267a8,color:#222;
     classDef evidence fill:#e9f7ef,stroke:#37845b,color:#222;
-    class DESIGNAPPROVE,CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET approval;
+    class DESIGNAPPROVE,CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET,EVALDECISION approval;
     class ANALYST,DESIGN,PARITY,TRIAGE readonly;
-    class PACKETMETA,AGENTRUN,GOVCHECK,HOOK,EVENTLOG,RUNLEDGER,SCENARIOLEDGER,CHANGED,REPORTER evidence;
+    class PACKETMETA,AGENTRUN,GOVCHECK,HOOK,EVENTLOG,RUNLEDGER,SCENARIOLEDGER,CHANGED,REPORTER,EVALHANDOFF,EVALRUNNER,EVALREPORT evidence;
 ```
 
 ## How to read the flow
@@ -148,6 +164,7 @@ flowchart TD
 - Local architecture checks are defined by playwright-foundation, wired into CI by ci-reporting-port, and reviewed as evidence by parity-reviewer.
 - A failed run loops through read-only triage, coordinator routing, a bounded fix, human review, and an authorized rerun.
 - The optional toolkit validates task approval references and changed-path scope locally or in existing CI; GitHub settings still govern merge enforcement.
+- Evals are selected by agent responsibility. The local runner checks only declared deterministic contracts; the SDET reviews semantics, and records the human decision separately. The eval system makes no model or GitHub API calls and does not auto-approve a change.
 - Optional hooks record metadata and observed path hints, not prompts, contents, or command text. Shell reads may be missed; token counts come only from supported session or approved telemetry data.
 - The local report combines run and scenario ledgers with hook events; it informs parity review but does not prove semantic parity or approval authenticity.
 - Passing evidence does not retire a module by itself. The maintainer approves each sunset; Selenium remains runnable for modules still migrating.

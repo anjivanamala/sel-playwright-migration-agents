@@ -23,9 +23,13 @@ Each agent has one corresponding project skill at .github/skills/<agent-name>/SK
 
 - [SDET Migration Playbook](docs/SDET_MIGRATION_PLAYBOOK.md)
 
+## Evaluations
+
+- [Role-specific evaluation strategy, pilot suite, and local runner](evals/README.md)
+
 ## Observability and governance toolkit
 
-- [SDK-free scripts, event logging, ledgers, and packet validation](observability/README.md)
+- [SDK-free scripts, event logging, ledgers, packet validation, and evaluation reporting](observability/README.md)
 
 ## Design documents
 

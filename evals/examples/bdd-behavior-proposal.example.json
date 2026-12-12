@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "MIG-EXAMPLE-001",
+  "agent_name": "bdd-port",
+  "agent_profile_revision": "bdd-port@1.0.0",
+  "design_revision": "BDD-PILOT-1",
+  "scenario_mappings": [
+    {
+      "case_id": "equivalent-searches-parameterized",
+      "source_scenario_id": "customer-search-existing",
+      "target_scenario_id": "customer-search-parameterized",
+      "disposition": "parameterized",
+      "preserved_assertion_ids": ["customer.results.visible"]
+    },
+    {
+      "case_id": "equivalent-searches-parameterized",
+      "source_scenario_id": "customer-lookup-find",
+      "target_scenario_id": "customer-search-parameterized",
+      "disposition": "parameterized",
+      "preserved_assertion_ids": ["customer.results.visible"]
+    },
+    {
+      "case_id": "restricted-search-remains-isolated",
+      "source_scenario_id": "customer-search-restricted",
+      "target_scenario_id": "restricted-customer-search",
+      "disposition": "kept_separate",
+      "preserved_assertion_ids": ["customer.authorization.boundary_enforced"]
+    }
+  ]
+}
