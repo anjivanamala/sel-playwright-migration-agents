@@ -19,6 +19,7 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 - ci-reporting-port normalizes existing Selenium results by stable scenario ID, including outcome, retries/flaky/quarantine, tags, and duration when available.
 - If a run is needed, request authorization first. Record unavailable measures as gaps; do not invent baseline values.
 - Keep source behavior and results available for later parity review.
+- The optional [observability toolkit](../observability/README.md) records agent tool metadata and summarizes a normalized scenario ledger without a GitHub SDK/API.
 
 ## 4. Propose the target design
 
@@ -31,7 +32,7 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 ## 5. Plan bounded implementation
 
 - migration-coordinator converts only the approved design, completed inventory, and baseline into phased packets.
-- Each packet cites the approved design and names one owner, exact scope, contracts/prerequisites, acceptance criteria, non-goals, allowed paths, handoff evidence, and authorized verification.
+- Each packet cites the approved design and names one owner, exact scope, contracts/prerequisites, acceptance criteria, non-goals, allowed paths, handoff evidence, and authorized verification. The optional task-packet validator checks approval references and changed paths.
 - One agent owns each file set. Do not schedule overlapping edits concurrently.
 - If implementation reveals a material behavior/design gap, stop that slice and return it to target-design-analyst and the maintainer.
 
@@ -53,7 +54,7 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 
 ## 8. Review parity and quality evidence
 
-- Compare per-scenario target outcomes with the Selenium baseline across the agreed dual-run window.
+- Compare per-scenario target outcomes with the Selenium baseline across the agreed dual-run window. Generate the local observability report from agent events, run ledger, and normalized scenario ledger when available.
 - parity-reviewer checks behavior, meaningful assertions, data/setup, cleanup, tags, retries/flakiness, architecture checks, and evidence gaps.
 - Compilation, one run, a happy path, or retry success alone does not prove parity.
 - Keep Selenium runnable until approved parity and rollback criteria are met.

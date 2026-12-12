@@ -1,0 +1,2 @@
+run_id,task_id,agent_name,profile_revision,design_revision,started_at,ended_at,outcome,input_tokens,output_tokens,token_source,review_outcome,review_minutes,change_ref
+COPILOT-SESSION-001,MIG-001,bdd-port,abc123,TD-1,2026-06-01T09:00:00Z,2026-06-01T09:18:00Z,completed,,,unavailable,pending,,PR-or-commit-reference

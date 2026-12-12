@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "MIG-001",
+  "task_type": "implementation",
+  "agent_name": "bdd-port",
+  "design_revision": "TD-1",
+  "allowed_paths": [
+    "src/steps/checkout.steps.ts",
+    "features/checkout.feature"
+  ],
+  "approvals": {
+    "target_design": {
+      "status": "approved",
+      "reference": "Decision record TD-1"
+    },
+    "dead_code_deletion": {
+      "status": "not_applicable",
+      "reference": ""
+    },
+    "vault_manifest": {
+      "status": "not_applicable",
+      "reference": ""
+    },
+    "commands": {
+      "status": "not_approved",
+      "authorized_commands": []
+    },
+    "live_environment": {
+      "status": "not_approved",
+      "environments": []
+    }
+  },
+  "requires_live_environment": false
+}

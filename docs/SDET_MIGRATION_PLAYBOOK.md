@@ -82,6 +82,18 @@ Before dispatch, confirm the packet’s prerequisites and required approvals:
 
 Approval for one item does not authorize another. If an agent finds that the approved contract or scope is insufficient, stop that slice, record the gap, and route it for a design decision.
 
+## Observability and governance tooling
+
+The repository includes an optional [SDK-free toolkit](../observability/README.md) for agent tool-event metadata, run summaries, scenario outcomes, and task-packet validation. Copy it into the migration workspace and run it locally or from existing CI; it makes no GitHub API calls.
+
+- Keep the hook JSONL log outside source control and store it only in an approved, access-controlled artifact location.
+- Use native session or approved OpenTelemetry data for tokens; hooks do not provide token totals. Leave unavailable measurements blank.
+- Record observed file paths as incomplete metadata. Shell reads may not be visible to hooks.
+- Validate the packet against the changed-path list. Add the check to existing CI only when authorized; branch protection still requires repository settings access.
+- Do not collect prompts, file contents, raw tool results, credentials, or model reasoning by default.
+
+Use the report as evidence and trend data. The script does not decide semantic parity, prove approval authenticity, or replace human review.
+
 ## Definition of an effective migration
 
 A slice is ready for review when its owner reports the approved design revision, scenario IDs, changed paths, preserved behavior/assertion intent, validation that was authorized and actually run, and any gaps. The migration is ready to close only when the agreed scenario-level parity evidence, architecture checks, cleanup, and rollback/sunset criteria have been reviewed and approved by the maintainer.

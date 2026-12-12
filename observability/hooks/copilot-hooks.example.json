@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "session_start"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "tool_call"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "tool_result"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "tool_failure"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "session_end"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "session_start"
+        },
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "bash": "node observability/scripts/record-agent-event.mjs",
+        "powershell": "node observability/scripts/record-agent-event.mjs",
+        "env": {
+          "MIGRATION_HOOK_EVENT": "session_end"
+        },
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

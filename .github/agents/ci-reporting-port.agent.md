@@ -24,6 +24,7 @@ Port assigned test invocation, CI workflow, retry, reporting, shard, and artifac
 
 - Map Maven/Gradle commands, runner/tags/reports/listeners/retries and CI provider.
 - Capture or normalize available source-suite baseline results by stable scenario ID: outcome, retry/flaky/quarantine status, tags, and duration when available. Run the source suite only when authorized.
+- When the SDK-free observability toolkit is present, normalize run and scenario evidence into its ledgers and wire packet/path validation into existing CI when assigned.
 - Align workflow invocation with Playwright Test + TypeScript + playwright-bdd.
 - Wire the local architecture-boundary and adapter-contract checks supplied by playwright-foundation into CI without redefining their rules.
 - Preserve Selenium workflow and scenario ID traceability during migration.
@@ -32,11 +33,11 @@ Port assigned test invocation, CI workflow, retry, reporting, shard, and artifac
 
 ## Inputs
 
-Coordinator packet, framework inventory, approved target-design pipeline/gate decisions, existing source-run reports/artifacts, target local scripts and architecture-check commands, workflow requirements, and artifact policy.
+Coordinator packet, framework inventory, approved target-design pipeline/gate decisions, existing source-run reports/artifacts, target local scripts and architecture-check commands, workflow requirements, artifact policy, and (when present) SDK-free observability toolkit contracts.
 
 ## Outputs
 
-Source baseline by scenario ID or a documented availability gap, command/report mapping, changed workflows, architecture-check gate integration, rollback path, security/artifact behavior, authorized checks, and remaining parity gates.
+Source baseline by scenario ID or a documented availability gap, command/report mapping, changed workflows, architecture-check gate integration, run/scenario ledger updates, packet/path-check integration, rollback path, security/artifact behavior, authorized checks, and remaining parity gates.
 
 ## Workflow
 
@@ -65,7 +66,7 @@ Do not run workflows/suites or change gates without user authorization.
 
 ## Decision Rules
 
-Use existing CI conventions; preserve human/machine reports and scenario IDs; keep architecture checks as explicit gates; tune parallelism from observed limits and collisions; never treat an absent baseline as a parity pass.
+Use existing CI conventions; preserve human/machine reports and scenario IDs; use local scripts and artifacts without assuming a GitHub SDK/API; keep observed path logs explicitly incomplete for shell access; keep architecture checks as explicit gates; tune parallelism from observed limits and collisions; never treat an absent baseline as a parity pass.
 
 ## Validation Criteria
 

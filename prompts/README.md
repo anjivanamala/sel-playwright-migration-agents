@@ -4,7 +4,7 @@ These prompts are designed for the 14 focused GitHub Copilot agents in .github/a
 
 ## Before sending
 
-Use the [SDET Migration Playbook](../docs/SDET_MIGRATION_PLAYBOOK.md) for the end-to-end order, bounded task packet, and token-efficient handoffs.
+Use the [SDET Migration Playbook](../docs/SDET_MIGRATION_PLAYBOOK.md) for the end-to-end order, bounded task packet, and token-efficient handoffs. The [Observability and Governance Toolkit](../observability/README.md) provides optional SDK-free scripts and ledgers.
 
 - Replace each bracketed value with the current task scope. Remove fields that do not apply.
 - Attach the architecture agreement, completed inventory, or coordinator packet when the prompt asks for it.
