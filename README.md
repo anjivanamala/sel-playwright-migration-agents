@@ -19,6 +19,10 @@ Every profile in .github/agents follows the repository's role template: Role, Go
 
 Each agent has one corresponding project skill at .github/skills/<agent-name>/SKILL.md. Profiles explicitly point to their skill; skills carry the detailed procedure.
 
+## SDET execution guide
+
+- [SDET Migration Playbook](docs/SDET_MIGRATION_PLAYBOOK.md)
+
 ## Design documents
 
 - [Architecture and decision log](docs/DECISION_LOG.md)

@@ -1,0 +1,87 @@
+# SDET Migration Playbook
+
+Use this playbook to run the migration agents in a sequence that protects behavior, keeps ownership clear, and avoids repeating the same repository analysis in every prompt.
+
+## Operating principles
+
+- Treat the Selenium suite as evidence of required behavior. Design the Playwright/TypeScript architecture for the target agreement, coding standards, and SOLID principles; do not translate Java classes and methods one for one.
+- Run each analysis once and keep its handoff as the shared source of truth. Later agents should reference the approved inventory, baseline, and target design instead of repeating those reports.
+- Give each implementation packet one owner, one coherent slice, exact write paths, and measurable acceptance criteria. Avoid concurrent edits to the same files.
+- Keep approval gates explicit. A broad migration request does not approve design, deletion, commands, live access, or secret-manifest changes.
+
+## Recommended execution order
+
+| Stage | Agent(s) | SDET action and completion evidence |
+| --- | --- | --- |
+| 1. Set the migration brief | SDET/maintainer | Record target agreement, scope, exclusions, behavior priorities, coding standards, branch/workspace, approval owner, and what commands or environments are authorized. |
+| 2. Inventory the source | framework-inventory | Run once over the agreed source scope. Keep the behavior map, scenario IDs, lifecycle/data/auth/CI facts, evidence locations, risks, and unknowns. The agent is read-only. |
+| 3. Capture the baseline | ci-reporting-port | Reuse existing reports when possible. If a run is needed, authorize the exact command and environment first. Save outcomes by stable scenario ID, including retries and known gaps. |
+| 4. Propose target design | target-design-analyst | Provide the brief, inventory, baseline or gaps, and architecture agreement. Review the behavior mapping, target boundaries/contracts, representative TypeScript, SOLID decisions, checks, assumptions, and risks. Approve the specific proposal or request revisions. Do not start implementation before approval. |
+| 5. Plan bounded work | migration-coordinator | Give it the approved design and source evidence. Review packet ordering, dependencies, owners, paths, acceptance criteria, and verification permissions. Resolve overlaps before dispatch. |
+| 6. Build shared foundations | playwright-foundation, then relevant specialists | Establish the approved toolchain, fixture/BDD contracts, and local architecture checks. Start feature work when its contracts are clear. Keep CI wiring with ci-reporting-port. |
+| 7. Migrate behavior slices | bdd-port, ui-object-port, fixtures-lifecycle-port, test-data-port, authentication-port | Assign a coherent scenario family or component at a time. Parallel work only when contracts are settled and write paths do not overlap. Preserve scenario IDs and assertion intent. |
+| 8. Review and close | parity-reviewer, failure-triage, SDET/maintainer | Give parity-reviewer the Selenium baseline, target results, approved design, and changed-scope evidence. Use failure-triage for focused, redacted diagnostics. Retire Selenium only after the agreed parity and rollback criteria are met. |
+
+Dead-code cleanup and vault wiring are separate tracks. The cleanup agent must present an exact deletion list and wait for approval. The vault-wiring agent can work with secret names and metadata only; approve exact manifest paths before edits. Never paste secret values, credentials, cookies, or storage-state contents into prompts.
+
+## Prepare one reusable migration brief
+
+Keep a short, maintained brief in an approved project document, issue, or migration workspace. Link to it from work packets instead of pasting it repeatedly. Include:
+
+- Target architecture agreement and relevant coding standards.
+- Migration scope, exclusions, priority scenarios, and stable scenario IDs.
+- Branch/workspace and source/target locations the agents may inspect.
+- Required behavior and acceptance criteria.
+- Commands and checks the agents may run, if any; identify the environment and bounds.
+- Whether live access is authorized, and which environment is in scope.
+- Approval owner and status for design, cleanup, CI, and secret-manifest edits.
+- Links to the latest inventory, baseline, approved target design, and coordinator plan.
+
+Update only the sections affected by a decision. Mark the target design with a simple revision such as `TD-1`; packets should cite that revision so specialists do not rely on a superseded proposal.
+
+## Use a bounded task packet
+
+Copy the named prompt from [Reusable SDET Prompts](../prompts/README.md), then fill in only the fields that apply:
+
+```text
+Agent and task:
+Scenario IDs or component:
+Approved design revision and relevant contract:
+Evidence to read (paths/sections, not a full source dump):
+Allowed write paths:
+Prerequisites and dependencies:
+Acceptance criteria:
+Explicit non-goals:
+Commands/checks authorized:
+Live environment access:
+Handoff requested:
+```
+
+A useful packet answers one question: what specific behavior or boundary should this agent own? For example, assign one checkout scenario family and the exact feature/step/UI paths, then point to the approved page and fixture contracts. Do not ask the same agent to “migrate the framework” or ask several agents to own the same page, fixture, or configuration file.
+
+## Keep context and token use focused
+
+- Select the custom agent that owns the work. Use framework-inventory once for broad discovery, target-design-analyst once per design revision, and the coordinator once to plan the approved scope.
+- Reference canonical artifacts and relevant sections. Do not paste the whole inventory, architecture agreement, source tree, or prior agent conversation into every task.
+- Give implementation agents only the scenario IDs, source evidence, contracts, and paths needed for their slice. Ask them to search for relevant bindings and dependencies within that bounded scope.
+- Ask for a concise handoff: changed paths, behavior preserved, evidence with source locations, validation actually performed, unresolved questions, and next owner. Avoid asking every agent to repeat the full architecture.
+- For failures, send the scenario ID, exact command and outcome, a short redacted error excerpt, and relevant artifact path. Ask failure-triage for one smallest next check and the owning specialist. Do not resend full logs unless the excerpt is insufficient.
+- Re-run analysis only when scope, source behavior, approved contracts, or evidence has materially changed. Feed the change back to the relevant analyst instead of restarting every agent.
+- Break oversized work into coherent slices with stable boundaries. Smaller packets reduce repeated context and make review and rollback easier.
+
+## Approval and safety checkpoints
+
+Before dispatch, confirm the packet’s prerequisites and required approvals:
+
+- **Target design:** explicit SDET/maintainer approval of the proposal before any code implementation.
+- **Commands and tests:** authorize the specific command/check and environment; agents must not assume a general task request allows execution.
+- **Live environments:** name the authorized environment and actions. Use the least privileged access needed.
+- **Dead code:** approve the exact files/symbols and listed references before deletion.
+- **Vault/secret manifests:** approve exact files and scope before edits. Share key names and reference metadata only, never secret values.
+- **CI gates:** review changes that affect retries, required checks, artifacts, or rollback; do not weaken gates to make a migration pass.
+
+Approval for one item does not authorize another. If an agent finds that the approved contract or scope is insufficient, stop that slice, record the gap, and route it for a design decision.
+
+## Definition of an effective migration
+
+A slice is ready for review when its owner reports the approved design revision, scenario IDs, changed paths, preserved behavior/assertion intent, validation that was authorized and actually run, and any gaps. The migration is ready to close only when the agreed scenario-level parity evidence, architecture checks, cleanup, and rollback/sunset criteria have been reviewed and approved by the maintainer.
