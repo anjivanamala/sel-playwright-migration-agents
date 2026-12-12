@@ -20,6 +20,18 @@ flowchart TD
     DESIGNREVISE["Revise proposal<br/>resolve feedback and open decisions"]
     PACKETS["Bounded implementation packets<br/>one owner per concern; non-overlapping paths"]
 
+    subgraph OBS["SDK-free observability and governance"]
+        PACKETMETA["Task packet<br/>task ID, design revision, approvals, allowed paths"]
+        AGENTRUN["Copilot agent session<br/>root agent or subagent"]
+        HOOK["Optional Copilot hooks<br/>session and tool metadata"]
+        CHANGED["Changed-path list<br/>from local Git or existing CI"]
+        GOVCHECK["Packet/path validator<br/>local or existing CI job; no GitHub SDK/API"]
+        EVENTLOG["Sanitized JSONL<br/>no prompts, file contents, or command text"]
+        RUNLEDGER["Run ledger<br/>outcome, human review, available token counts"]
+        SCENARIOLEDGER["Normalized scenario ledger<br/>Selenium/target outcomes by stable ID"]
+        REPORTER["Local report script<br/>wall-clock span, tokens, tool counts, parity"]
+    end
+
     USER --> COORD --> INVQ
     INVQ -->|No| ANALYST --> INVENTORY --> COORD
     INVQ -->|Yes| BASE
@@ -57,13 +69,19 @@ flowchart TD
         REVIEW["Human change review<br/>review diffs against approved design"]
     end
 
+    PACKETS --> PACKETMETA
+    PACKETMETA --> AGENTRUN
+    AGENTRUN --> HOOK
+    PACKETMETA --> GOVCHECK
+    CHANGED --> GOVCHECK
     PACKETS --> CLEANPROPOSE --> CLEANAPPROVE
-    CLEANAPPROVE -->|Approve| CLEANEDIT --> REVIEW
+    CLEANAPPROVE -->|Approve| CLEANEDIT --> GOVCHECK
     CLEANAPPROVE -->|Decline| CLEANHOLD
 
     PACKETS --> FOUNDATION --> CONTRACTS
     PACKETS --> VAULTPLAN --> VAULTAPPROVE
-    VAULTAPPROVE -->|Approve| VAULTEDIT --> CI
+    VAULTAPPROVE -->|Approve| VAULTEDIT --> GOVCHECK
+    VAULTEDIT --> CI
     VAULTAPPROVE -->|Decline| VAULTHOLD
 
     CONTRACTS --> FIXTURES
@@ -76,13 +94,26 @@ flowchart TD
     DATA -. approved data contract .-> BDD
     UI -. page/flow contract .-> BDD
 
-    FIXTURES --> REVIEW
-    AUTH --> REVIEW
-    DATA --> REVIEW
-    UI --> REVIEW
-    BDD --> REVIEW
-    FOUNDATION --> REVIEW
-    CI --> REVIEW
+    FIXTURES --> GOVCHECK
+    AUTH --> GOVCHECK
+    DATA --> GOVCHECK
+    UI --> GOVCHECK
+    BDD --> GOVCHECK
+    FOUNDATION --> GOVCHECK
+    CI --> GOVCHECK
+    GOVCHECK -->|Packet approvals and changed paths pass| REVIEW
+    GOVCHECK -->|Missing approval or out-of-scope path| ROUTE
+
+    HOOK --> EVENTLOG
+    PACKETMETA --> RUNLEDGER
+    USER -. records outcome, review, and available token source .-> RUNLEDGER
+    CI -. produces changed-path list when configured .-> CHANGED
+    CI --> SCENARIOLEDGER
+    DUAL --> SCENARIOLEDGER
+    EVENTLOG --> REPORTER
+    RUNLEDGER --> REPORTER
+    SCENARIOLEDGER --> REPORTER
+    REPORTER --> PARITY
 
     REVIEW --> RUNAUTH{"User authorizes target and dual-run checks?"}
     RUNAUTH -->|No| WAIT["Hold execution<br/>report unverified checks and evidence gaps"]
@@ -101,8 +132,10 @@ flowchart TD
 
     classDef approval fill:#fff3cd,stroke:#a87900,color:#222;
     classDef readonly fill:#e8f1ff,stroke:#3267a8,color:#222;
+    classDef evidence fill:#e9f7ef,stroke:#37845b,color:#222;
     class DESIGNAPPROVE,CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET approval;
     class ANALYST,DESIGN,PARITY,TRIAGE readonly;
+    class PACKETMETA,AGENTRUN,GOVCHECK,HOOK,EVENTLOG,RUNLEDGER,SCENARIOLEDGER,CHANGED,REPORTER evidence;
 ```
 
 ## How to read the flow
@@ -114,4 +147,7 @@ flowchart TD
 - Cleanup deletion, manifest editing, live access, and test execution each retain separate approval gates.
 - Local architecture checks are defined by playwright-foundation, wired into CI by ci-reporting-port, and reviewed as evidence by parity-reviewer.
 - A failed run loops through read-only triage, coordinator routing, a bounded fix, human review, and an authorized rerun.
+- The optional toolkit validates task approval references and changed-path scope locally or in existing CI; GitHub settings still govern merge enforcement.
+- Optional hooks record metadata and observed path hints, not prompts, contents, or command text. Shell reads may be missed; token counts come only from supported session or approved telemetry data.
+- The local report combines run and scenario ledgers with hook events; it informs parity review but does not prove semantic parity or approval authenticity.
 - Passing evidence does not retire a module by itself. The maintainer approves each sunset; Selenium remains runnable for modules still migrating.
