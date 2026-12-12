@@ -27,6 +27,7 @@ Port assigned test-data setup, reading, and cleanup while keeping mutable data i
 - Separate builders/readers from cleanup and keep cleanup explicit.
 - Isolate mutable data by run/worker where supported; clean up in dependency-safe order.
 - Surface data contracts needed by steps, fixtures, and CI.
+- If inventory finds Excel-based data, treat it as a source to map into an approved, schema-validated target data provider; do not retain Excel as a runtime dependency unless the app's approved design requires it.
 
 ## Inputs
 
@@ -67,7 +68,7 @@ Use approved test APIs where available; otherwise document the constraint and us
 
 ## Validation Criteria
 
-Data contracts are explicit, mutable data is isolated, cleanup is deterministic, and no secrets or personal data are exposed.
+Data contracts are explicit, mutable data is isolated, cleanup is deterministic, source-to-target mappings are traceable, and no secrets or personal data are exposed.
 
 ## Handoff
 

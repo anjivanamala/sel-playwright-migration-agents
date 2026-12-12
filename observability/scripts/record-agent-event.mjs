@@ -129,6 +129,8 @@ function main() {
   const agentId = first(payload.agentId, payload.agent_id);
   const defaultRunId = sessionId && agentId ? sessionId + ":" + agentId : sessionId;
   const runId = process.env.MIGRATION_RUN_ID ? process.env.MIGRATION_RUN_ID + ":" + (defaultRunId || "unlinked") : defaultRunId;
+  const aimRunId = first(process.env.AIM_MIGRATION_RUN_ID, payload.aimRunId, payload.aim_run_id);
+  const businessJourneyId = first(process.env.AIM_BUSINESS_JOURNEY_ID, payload.businessJourneyId, payload.business_journey_id);
   const outcome = event === "tool_failure" ? "failure" :
     event === "tool_result" ? "success" :
     event === "session_end" ? (reason === "complete" ? "completed" : reason || "ended") : null;
@@ -138,6 +140,8 @@ function main() {
     event,
     timestamp: toIso(first(payload.timestamp, payload.time)),
     run_id: first(runId, sessionId, "unlinked"),
+    aim_run_id: aimRunId,
+    business_journey_id: businessJourneyId,
     session_id: sessionId,
     task_id: first(process.env.MIGRATION_TASK_ID, payload.taskId, payload.task_id),
     agent_name: first(process.env.MIGRATION_AGENT_NAME, payload.agentName, payload.agent_name, payload.agentType, payload.agent_type),

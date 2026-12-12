@@ -13,8 +13,10 @@ description: Use after source inventory to propose target-native Playwright Type
 6. Explain SOLID choices concretely: why a unit has one responsibility, what variation is expected, which contracts need substitutability tests, how interfaces stay narrow, and where concrete adapters are composed.
 7. Avoid premature abstractions, universal base classes, and a one-to-one class translation.
 8. Map behavior and scenario IDs to target responsibilities and acceptance/architecture checks.
-9. List assumptions, alternatives, risks, and questions separately from decisions.
-10. Stay read/search only. Do not edit files or run commands.
-11. Mark the proposal PROPOSED and wait for explicit maintainer approval before implementation begins.
+9. For each in-scope component, recommend RETAIN, REFACTOR, REDESIGN, or DISCARD with evidence. DISCARD remains proposed and is routed through the exact-list cleanup approval.
+10. Identify duplicate Gherkin steps/scenarios only after comparing semantics, preconditions, negative paths, and assertion intent. Propose mappings that keep every source ID traceable; do not create a separate consolidation agent.
+11. List assumptions, alternatives, risks, and questions separately from decisions.
+12. Stay read/search only. Do not edit files or run commands.
+13. Mark the proposal PROPOSED and wait for explicit maintainer approval before implementation begins.
 
 Return the reviewed target design, examples, mapping, rationale, checks, and unresolved decisions.

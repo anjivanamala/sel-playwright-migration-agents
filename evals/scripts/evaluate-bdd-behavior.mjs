@@ -185,6 +185,7 @@ function buildReport(dataset, proposal) {
     dataset_id: dataset.dataset_id,
     dataset_version: dataset.dataset_version,
     evaluator_version: evaluatorVersion,
+    evaluation_method: "deterministic",
     task_id: proposal.task_id,
     agent_name: proposal.agent_name,
     agent_profile_revision: proposal.agent_profile_revision,

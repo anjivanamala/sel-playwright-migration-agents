@@ -1,10 +1,10 @@
 # Migration Workflow
 
-This workflow treats the Java/Selenium suite as evidence of behavior and constraints. The target implementation is designed for Playwright/TypeScript and the approved project standards rather than copied from Java class structure.
+AIM runs this workflow on a business journey or related feature group. The Java/Selenium suite is evidence of behavior and constraints; the target is designed for Playwright Test + TypeScript + playwright-bdd (Gherkin) and each consuming app's approved standards, not copied from Java class structure. See [AIM platform architecture](AIM_PLATFORM.md) for the platform model.
 
 ## 1. Establish scope
 
-- Record migration scope, user acceptance criteria, target agreement, exclusions, and maintainer decisions.
+- Record the AIM migration run, business journey, consuming application profile, acceptance criteria, target agreement, exclusions, and maintainer decisions. Use a journey or related feature group as the migration unit.
 - Treat attachments as architecture input; the user's current request controls scope and approvals.
 - Record explicit authorization for commands, live environments, destructive cleanup, and secret-manifest edits.
 
@@ -12,7 +12,7 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 
 - framework-inventory maps the actual build/runner, versions, scenario IDs, DI/lifecycle, steps, Selenium UI behavior, data/auth/cleanup, reports, retries, parallelism, CI, and artifacts.
 - It is read-only and marks facts, inference, confidence, and unknowns. Java classes and packages describe the source; they are not target design requirements.
-- Locate supplied baseline reports and classify code/scenarios as live, likely dead, or uncertain with evidence.
+- Locate supplied baseline reports and classify code/scenarios as live, likely dead, or uncertain with evidence. Inventory available data inputs such as spreadsheets only when present; never assume a source mechanism.
 
 ## 3. Capture the source baseline
 
@@ -24,7 +24,7 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 ## 4. Propose the target design
 
 - target-design-analyst receives the inventory, baseline/gaps, target agreement, coding standards, and requested scope.
-- It proposes target responsibilities/layers, fixture and BDD contracts, data/auth boundaries, representative TypeScript, behavior-to-target mapping, SOLID decisions, acceptance/architecture checks, alternatives, assumptions, and risks.
+- It proposes target responsibilities/layers, fixture and BDD contracts, data/auth boundaries, representative TypeScript, behavior-to-target mapping, SOLID decisions, acceptance/architecture checks, alternatives, assumptions, and risks. It recommends RETAIN, REFACTOR, REDESIGN, or DISCARD for each in-scope source component and identifies Gherkin consolidation only when behavior and assertions remain traceable.
 - The analyst is read-only: no edits or commands. Its output is marked PROPOSED.
 - The SDET/maintainer reviews and approves, rejects, or requests revisions. No code-implementation packets begin before explicit design approval.
 - Design approval does not approve dead-code deletion, secret-manifest edits, live access, or command execution.
@@ -49,15 +49,15 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 - test-data-port implements approved data services/builders/isolation/cleanup.
 - authentication-port implements approved identity setup and provides auth state through a contract; it does not own browser-session lifetime or vault manifests.
 - ui-object-port implements user-visible behavior as focused pages/components with Playwright-native locators and waits.
-- bdd-port implements Gherkin behavior using the approved createBdd(test) fixture style and thin step glue.
+- bdd-port implements approved Gherkin behavior using the agreed createBdd(test) fixture style and thin step glue. It may consolidate equivalent scenarios/steps only when the approved mapping preserves source IDs, assertions, tags, and negative behavior.
 - Agents preserve behavior, IDs, and assertion intent, not one-to-one Java classes or methods.
 
 ## 8. Evaluate the bounded change
 
-- Select only the role-specific suite that applies from the [eval catalog](../evals/catalog.json). The catalog marks the BDD behavior-preservation suite as the first deterministic pilot and other agent coverage as planned.
+- Every accepted agent task requires an applicable role-specific evaluation. Select from the [eval catalog](../evals/catalog.json): use a deterministic suite where available, otherwise complete a human review against that agent's catalog dimensions. The BDD behavior-preservation suite is the first deterministic pilot; the other roles' automated suites are planned.
 - Run the Copilot agent manually; the local evaluator does not invoke an agent, use a GitHub SDK/API, or make model calls.
 - For the BDD pilot, the SDET supplies the structured handoff and the runner checks source-scenario coverage, exact approved target grouping/disposition, and required assertion IDs.
-- Treat a pass as a deterministic contract check only. It does not execute Playwright, prove semantic parity, or auto-approve code. The SDET/parity-reviewer inspects implementation and source evidence and records the human decision separately.
+- Treat an automated pass as evidence for its declared checks only. It does not automatically prove semantic parity or approve code. Critical behavior/security failures block acceptance regardless of any average score. The SDET or independent reviewer inspects implementation and source evidence and records the human decision separately.
 - Save the report and record suite/dataset/evaluator/profile revisions, outcome, findings reference, and approval decision in the run ledger. Do not invent token counts.
 
 ## 9. Review parity and quality evidence
@@ -70,5 +70,5 @@ This workflow treats the Java/Selenium suite as evidence of behavior and constra
 ## 10. Triage and close
 
 - failure-triage reads redacted evidence and recommends a small next check and owner; the owning specialist implements the authorized fix.
-- Handoffs record design version, behavior mapping, files changed, validation actually run, parity evidence, risks, and unresolved decisions.
+- Handoffs record AIM run and journey IDs, design version, component dispositions, behavior mapping, files changed, validation actually run, eval/parity evidence, risks, and unresolved decisions.
 - Only maintainer-approved criteria authorize module sunset.

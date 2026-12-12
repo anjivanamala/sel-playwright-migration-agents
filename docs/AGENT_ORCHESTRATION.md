@@ -1,10 +1,10 @@
 # Agent Orchestration
 
-This is the end-to-end operating flow for the migration agent team. Solid arrows show work or evidence handoffs. Dotted arrows show coordination or shared contracts. The coordinator plans and dispatches; it does not implement, run commands, or declare parity.
+This is AIM's end-to-end migration flow. Orchestration, governance, Evals, and observability are shared platform capabilities, not agents. Solid arrows show work/evidence handoffs; dotted arrows show coordination or shared contracts. The migration-coordinator plans and dispatches; it does not implement, run commands, or declare parity.
 
 ```mermaid
 flowchart TD
-    USER["SDET / maintainer<br/>sets scope, target agreement, acceptance criteria"]
+    USER["AIM SDET / maintainer<br/>sets run, journey, target profile, acceptance criteria"]
     COORD["migration-coordinator<br/>plans and dispatches only"]
     INVQ{"Completed source inventory available?"}
     ANALYST["framework-inventory<br/>read-only source behavior map"]
@@ -20,26 +20,27 @@ flowchart TD
     DESIGNREVISE["Revise proposal<br/>resolve feedback and open decisions"]
     PACKETS["Bounded implementation packets<br/>one owner per concern; non-overlapping paths"]
 
-    subgraph OBS["SDK-free observability and governance"]
-        PACKETMETA["Task packet<br/>task ID, design revision, approvals, allowed paths"]
+    subgraph OBS["AIM governance and observability"]
+        PACKETMETA["Task packet<br/>AIM run, journey, task, design, approvals, allowed paths"]
         AGENTRUN["Copilot agent session<br/>root agent or subagent"]
         HOOK["Optional Copilot hooks<br/>session and tool metadata"]
         CHANGED["Changed-path list<br/>from local Git or existing CI"]
         GOVCHECK["Packet/path validator<br/>local or existing CI job; no GitHub SDK/API"]
         EVENTLOG["Sanitized JSONL<br/>no prompts, file contents, or command text"]
-        RUNLEDGER["Run ledger<br/>outcome, human review, available token counts"]
+        RUNLEDGER["AIM run / journey ledger<br/>agent execution, usage attribution, eval and human decisions"]
         SCENARIOLEDGER["Normalized scenario ledger<br/>Selenium/target outcomes by stable ID"]
-        REPORTER["Local report script<br/>wall-clock span, tokens, tool counts, parity"]
+        REPORTER["Local report script<br/>journeys, execution spans, exact usage, eval and parity"]
     end
 
     subgraph EVALS["Role-specific evaluations"]
-        EVALSELECT["SDET selects an applicable suite<br/>or records an eval coverage gap"]
+        EVALSELECT["SDET selects a deterministic suite or<br/>manual rubric; logs coverage gaps"]
         EVALHANDOFF["SDET captures structured agent handoff<br/>against the versioned reference"]
         EVALRUNNER["Local deterministic evaluator<br/>checks declared contracts"]
         EVALREPORT["Versioned eval report<br/>suite, dataset, evaluator, profile revisions"]
+        EVALMANUAL["Independent manual review<br/>semantics, boundaries, runtime evidence"]
         EVALDECISION{"SDET / maintainer decision?"}
         EVALHOLD["Rejected or incomplete<br/>hold and record the reason"]
-        EVALRUNNER --> EVALREPORT --> EVALDECISION
+        EVALHANDOFF --> EVALRUNNER --> EVALREPORT --> EVALMANUAL --> EVALDECISION
     end
 
     USER --> COORD --> INVQ
@@ -82,8 +83,10 @@ flowchart TD
     PACKETS --> PACKETMETA
     PACKETMETA --> EVALSELECT
     EVALSELECT --> AGENTRUN
-    AGENTRUN -. if an eval suite was selected .-> EVALHANDOFF
+    AGENTRUN -. if deterministic suite selected .-> EVALHANDOFF
+    AGENTRUN -. if using manual rubric .-> EVALMANUAL
     EVALREPORT --> RUNLEDGER
+    EVALMANUAL --> RUNLEDGER
     EVALDECISION -->|Accept| GOVCHECK
     EVALDECISION -->|Rework| ROUTE
     EVALDECISION -->|Reject| EVALHOLD
@@ -151,7 +154,7 @@ flowchart TD
     classDef evidence fill:#e9f7ef,stroke:#37845b,color:#222;
     class DESIGNAPPROVE,CLEANAPPROVE,VAULTAPPROVE,BASEAUTH,RUNAUTH,SUNSET,EVALDECISION approval;
     class ANALYST,DESIGN,PARITY,TRIAGE readonly;
-    class PACKETMETA,AGENTRUN,GOVCHECK,HOOK,EVENTLOG,RUNLEDGER,SCENARIOLEDGER,CHANGED,REPORTER,EVALHANDOFF,EVALRUNNER,EVALREPORT evidence;
+    class PACKETMETA,AGENTRUN,GOVCHECK,HOOK,EVENTLOG,RUNLEDGER,SCENARIOLEDGER,CHANGED,REPORTER,EVALHANDOFF,EVALRUNNER,EVALREPORT,EVALMANUAL evidence;
 ```
 
 ## How to read the flow
@@ -164,7 +167,7 @@ flowchart TD
 - Local architecture checks are defined by playwright-foundation, wired into CI by ci-reporting-port, and reviewed as evidence by parity-reviewer.
 - A failed run loops through read-only triage, coordinator routing, a bounded fix, human review, and an authorized rerun.
 - The optional toolkit validates task approval references and changed-path scope locally or in existing CI; GitHub settings still govern merge enforcement.
-- Evals are selected by agent responsibility. The local runner checks only declared deterministic contracts; the SDET reviews semantics, and records the human decision separately. The eval system makes no model or GitHub API calls and does not auto-approve a change.
+- Evals are mandatory before acceptance. Use the role-specific manual rubric when no deterministic suite exists; the BDD pilot adds deterministic contract checks. The reviewer assesses semantics and evidence, then the maintainer records a separate decision. No score average hides a critical failure.
 - Optional hooks record metadata and observed path hints, not prompts, contents, or command text. Shell reads may be missed; token counts come only from supported session or approved telemetry data.
-- The local report combines run and scenario ledgers with hook events; it informs parity review but does not prove semantic parity or approval authenticity.
+- The local report combines run and scenario ledgers with hook events; it informs parity review but does not prove semantic parity or approval authenticity. Usage is labeled by attribution level; estimates and billing reconciliation are not presented as exact per-agent cost.
 - Passing evidence does not retire a module by itself. The maintainer approves each sunset; Selenium remains runnable for modules still migrating.

@@ -1,6 +1,8 @@
-# Selenium to Playwright Copilot Agents
+# AIM — Automation Intelligence & Modernisation Platform
 
-Focused GitHub Copilot custom agents for migrating Selenium + Java 21 + Cucumber frameworks toward Playwright Test + TypeScript + playwright-bdd. Agents discover the real build, runner, DI, application, data/auth, reporting, and CI rather than assuming one source layout.
+AIM is a reusable, AI-powered agentic engineering platform for modernising legacy automation. This repository contains its focused GitHub Copilot agents and the first local governance, Evals, and observability tools. The initial migration mission is Selenium + Java 21 + Cucumber to Playwright Test + TypeScript + playwright-bdd (Gherkin), with app-specific standards supplied through approved profiles.
+
+AIM redesigns from behavior and source evidence; it does not translate Java classes one to one. See the [AIM platform model](docs/AIM_PLATFORM.md) for the shared capabilities, role mapping, lifecycle, evidence policy, and implemented-versus-planned scope.
 
 ## Agent workflow
 
@@ -29,11 +31,12 @@ Each agent has one corresponding project skill at .github/skills/<agent-name>/SK
 
 ## Observability and governance toolkit
 
-- [SDK-free scripts, event logging, ledgers, packet validation, and evaluation reporting](observability/README.md)
+- [SDK-free scripts, AIM run/journey correlation, event logging, attributed usage, ledgers, packet validation, and evaluation reporting](observability/README.md)
 
 ## Design documents
 
-- [Architecture and decision log](docs/DECISION_LOG.md)
+- [AIM platform architecture](docs/AIM_PLATFORM.md)
+- [Architecture and decision log](docs/DECISION_LOG.md) (target agreement; app-specific examples)
 - [Agent roster](docs/AGENT_ROSTER.md)
 - [Migration workflow](docs/MIGRATION_WORKFLOW.md)
 - [Agent orchestration diagram](docs/AGENT_ORCHESTRATION.md)
@@ -44,7 +47,7 @@ The prompts folder contains one copyable, scope-aware prompt for each custom age
 
 ## Migration principles
 
-- Preserve scenario IDs and observable behavior; design target-native TypeScript from source evidence rather than copying Java class structure. Capture the Selenium baseline and keep the source runnable through the agreed parity window.
+- Migrate a business journey or related feature group as a coherent unit. Classify each in-scope component as RETAIN, REFACTOR, REDESIGN, or DISCARD with evidence; design target-native TypeScript from behavior rather than copying Java class structure. Capture the Selenium baseline and keep the source runnable through the agreed parity window.
 - Keep Gherkin business-focused, steps thin, pages compositional, and fixture scopes explicit. Use the shared playwright-bdd createBdd(test) fixture style.
 - Prefer approved API data setup and cleanup where available; keep UI for behavior under test.
 - AI never changes a test verdict. AI-authored changes require human review.

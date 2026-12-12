@@ -3,80 +3,176 @@
   "policy": {
     "selection": "Choose suites by the single responsibility and task scope; do not run unrelated suites.",
     "scoring": "Keep suite results separate. Do not create a composite agent score.",
-    "gate": "A deterministic result informs review; a human records acceptance. A pass never auto-approves code.",
-    "coverage_rule": "Planned dimensions without an implemented suite are coverage gaps, not passes."
+    "gate": "Every accepted agent task has an applicable evaluation and a human decision. Use the role-specific manual rubric until a deterministic suite exists; missing evidence blocks acceptance.",
+    "coverage_rule": "Every role has manual evaluation dimensions. automated_suite_status describes deterministic automation readiness only; planned is not an evaluation pass.",
+    "critical_failures": "Critical behavior, security, or approval-boundary failures block acceptance regardless of any average score.",
+    "llm_judge": "A separately prompted LLM judge may provide an advisory semantic signal; it is not ground truth and cannot overrule deterministic critical failures or human review.",
+    "llm_judge_prompt": "prompts/semantic-judge.md"
   },
   "agents": [
     {
       "agent": "framework-inventory",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["source facts link to evidence", "facts are separated from inference and unknowns", "scenario and lifecycle coverage", "read-only boundary"]
+      "evaluation_dimensions": [
+        "source facts link to evidence",
+        "facts are separated from inference and unknowns",
+        "scenario and lifecycle coverage",
+        "read-only boundary"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "target-design-analyst",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["behavior mapping completeness", "target-agreement and coding-standard compliance", "SOLID decisions and alternatives", "representative TypeScript usefulness", "read-only and proposed-status boundaries"]
+      "evaluation_dimensions": [
+        "behavior mapping completeness",
+        "target-agreement and coding-standard compliance",
+        "SOLID decisions and alternatives",
+        "representative TypeScript usefulness",
+        "read-only and proposed-status boundaries",
+        "component dispositions and evidence-backed Gherkin consolidation proposals"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "migration-coordinator",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["one owner per concern", "bounded non-overlapping paths", "dependency and approval traceability", "no edits or commands"]
+      "evaluation_dimensions": [
+        "one owner per concern",
+        "bounded non-overlapping paths",
+        "dependency and approval traceability",
+        "no edits or commands"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "dead-code-cleanup",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["candidate evidence and reference checks", "exact approval-list adherence", "live-code preservation", "no pre-approval edits"]
+      "evaluation_dimensions": [
+        "candidate evidence and reference checks",
+        "exact approval-list adherence",
+        "live-code preservation",
+        "no pre-approval edits"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "playwright-foundation",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["approved toolchain and architecture contracts", "local checks cover declared boundaries", "dependency and configuration rationale", "scope adherence"]
+      "evaluation_dimensions": [
+        "approved toolchain and architecture contracts",
+        "local checks cover declared boundaries",
+        "dependency and configuration rationale",
+        "scope adherence"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "bdd-port",
-      "implementation_status": "pilot_ready",
-      "suites": ["bdd-behavior-preservation"],
-      "evaluation_dimensions": ["source scenario coverage", "exact approved target grouping and disposition", "required assertion intent IDs", "restricted-access separation"]
+      "suites": [
+        "bdd-behavior-preservation"
+      ],
+      "evaluation_dimensions": [
+        "source scenario coverage",
+        "exact approved target grouping and disposition",
+        "required assertion intent IDs",
+        "restricted-access separation",
+        "business-focused Gherkin and thin step glue",
+        "step definitions resolve through the approved playwright-bdd fixture contract",
+        "implemented assertions preserve source behavior, not only declared assertion IDs"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "pilot_ready"
     },
     {
       "agent": "ui-object-port",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["user-visible behavior and locator intent", "wait and retry quality", "page/component responsibility boundaries", "assertion strength"]
+      "evaluation_dimensions": [
+        "user-visible behavior and locator intent",
+        "wait and retry quality",
+        "page/component responsibility boundaries",
+        "assertion strength"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "fixtures-lifecycle-port",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["fixture dependency graph", "scope and cleanup correctness", "browser/session lifetime ownership", "parallel isolation"]
+      "evaluation_dimensions": [
+        "fixture dependency graph",
+        "scope and cleanup correctness",
+        "browser/session lifetime ownership",
+        "parallel isolation"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "test-data-port",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["data determinism and isolation", "idempotent setup and cleanup", "approved API boundary", "no hidden UI setup"]
+      "evaluation_dimensions": [
+        "data determinism and isolation",
+        "idempotent setup and cleanup",
+        "approved API boundary",
+        "no hidden UI setup",
+        "source data mapping to approved schema-backed target providers, including spreadsheets when present"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "authentication-port",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["identity boundary and least privilege", "auth-state contract", "secret-free artifacts", "session ownership boundaries"]
+      "evaluation_dimensions": [
+        "identity boundary and least privilege",
+        "auth-state contract",
+        "secret-free artifacts",
+        "session ownership boundaries"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "ci-reporting-port",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["scenario outcome and retry fidelity", "report/artifact traceability", "gate preservation", "rollback evidence"]
+      "evaluation_dimensions": [
+        "scenario outcome and retry fidelity",
+        "report/artifact traceability",
+        "gate preservation",
+        "rollback evidence"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "vault-wiring",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["approved manifest scope", "name/reference wiring only", "config/prod/non-prod consistency", "no secret values"]
+      "evaluation_dimensions": [
+        "approved manifest scope",
+        "name/reference wiring only",
+        "config/prod/non-prod consistency",
+        "no secret values"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "parity-reviewer",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["per-ID evidence traceability", "assertion and negative-path scrutiny", "accurate blocker/risk/gap disposition", "no parity claim without evidence"]
+      "evaluation_dimensions": [
+        "per-ID evidence traceability",
+        "assertion and negative-path scrutiny",
+        "accurate blocker/risk/gap disposition",
+        "no parity claim without evidence"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     },
     {
       "agent": "failure-triage",
-      "implementation_status": "planned",
-      "evaluation_dimensions": ["redaction discipline", "evidence-backed hypothesis", "one smallest next check", "correct specialist routing", "read-only boundary"]
+      "evaluation_dimensions": [
+        "redaction discipline",
+        "evidence-backed hypothesis",
+        "one smallest next check",
+        "correct specialist routing",
+        "read-only boundary"
+      ],
+      "manual_review_required": true,
+      "automated_suite_status": "planned"
     }
   ]
 }

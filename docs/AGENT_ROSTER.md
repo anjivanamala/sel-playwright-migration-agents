@@ -1,8 +1,10 @@
 # Agent Roster
 
-This roster defines focused GitHub Copilot agents for migrating Selenium, Java 21, and Cucumber frameworks toward an agreed Playwright target. Agents work from source evidence and user-approved design; they do not assume a source layout or application vendor.
+This roster defines AIM's focused GitHub Copilot roles for migrating Selenium, Java 21, and Cucumber frameworks toward an approved Playwright target. AIM is the platform; these profiles are its bounded migration workers and safeguards. Agents work from source evidence and user-approved, application-specific design; they do not assume a source layout or vendor.
 
-The [orchestration diagram](AGENT_ORCHESTRATION.md) shows the handoffs and human approval gates.
+The [AIM platform model](AIM_PLATFORM.md) maps these 14 concrete roles to the broader work areas. Orchestration, governance, Evals, and observability are shared platform capabilities, not extra agents. The [orchestration diagram](AGENT_ORCHESTRATION.md) shows handoffs and human approval gates.
+
+The current roster keeps feature files and step glue together in bdd-port for each bounded journey slice. Gherkin duplicate analysis and approved consolidation are handled across target-design-analyst and bdd-port; a separate gherkin-consolidation agent is not part of the current roster.
 
 ## Roles
 
@@ -28,7 +30,7 @@ The [orchestration diagram](AGENT_ORCHESTRATION.md) shows the handoffs and human
 - framework-inventory records what the Java/Selenium suite does; target-design-analyst decides how the agreed target should express that behavior; neither implements code.
 - Do not issue code-implementation packets until the SDET/maintainer explicitly approves the target-design proposal.
 - One specialist owns each concern and assigned file set. The coordinator defines non-overlapping boundaries.
-- Preserve observable behavior, scenario IDs, and assertion intent. Redesign internal structure for TypeScript/Playwright idioms instead of copying Java classes.
+- Preserve observable behavior, scenario IDs, and assertion intent. Redesign internal structure for TypeScript/Playwright idioms instead of copying Java classes. The target design records RETAIN, REFACTOR, REDESIGN, or DISCARD recommendations; DISCARD requires the cleanup agent's separate exact-list approval.
 - Foundation defines local architecture checks; CI wires and runs them; parity-reviewer reviews supplied evidence.
 - fixtures-lifecycle-port owns browser/session lifetime; authentication-port owns identity setup; test-data-port owns data lifecycle.
 - Cleanup, secret-manifest changes, live access, and command execution retain their separate approval gates.

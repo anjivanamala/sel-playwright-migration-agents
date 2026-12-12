@@ -1,3 +1,3 @@
-scenario_id,scope,source_status,target_status,parity_status,task_id,owner,change_ref,retries
-checkout.feature:12,in_scope,passed,pending,not_assessed,MIG-001,checkout-owner,PR-or-commit-reference,0
-legacy.feature:8,deferred,unknown,pending,not_applicable,MIG-002,unassigned,,0
+aim_run_id,business_journey_id,scenario_id,scope,source_status,target_status,parity_status,task_id,owner,change_ref,retries
+AIM-RUN-001,journey-checkout,checkout.feature:12,in_scope,passed,pending,not_assessed,MIG-001,checkout-owner,PR-or-commit-reference,0
+AIM-RUN-002,journey-admin,legacy.feature:8,deferred,unknown,pending,not_applicable,MIG-002,unassigned,,0

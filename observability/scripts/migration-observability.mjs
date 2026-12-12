@@ -6,7 +6,9 @@ const eventNames = new Set(["session_start", "session_end", "tool_call", "tool_r
 const runOutcomes = new Set(["completed", "partial", "blocked", "failed", "approval_needed"]);
 const reviewOutcomes = new Set(["accepted", "rework", "rejected", "pending"]);
 const evaluationOutcomes = new Set(["passed", "failed", "inconclusive", "not_run"]);
+const evaluationMethods = new Set(["deterministic", "manual", "llm_judge", "combined"]);
 const approvalDecisions = new Set(["accepted", "rework", "rejected", "pending"]);
+const usageAttributionLevels = new Set(["agent_execution_exact", "session_level", "estimated_time_window", "unattributed", "unavailable"]);
 const scopes = new Set(["in_scope", "out_of_scope", "deferred"]);
 const sourceStatuses = new Set(["passed", "failed", "skipped", "not_run", "unknown"]);
 const targetStatuses = new Set(["passed", "failed", "skipped", "pending", "not_run", "unknown"]);
@@ -59,6 +61,9 @@ function parseJsonl(file) {
     if (item.schema_version !== 1) errors.push(file + ":" + (index + 1) + " expected schema_version 1");
     if (!eventNames.has(item.event)) errors.push(file + ":" + (index + 1) + " has an unsupported event");
     if (!item.run_id && !item.session_id) errors.push(file + ":" + (index + 1) + " needs run_id or session_id");
+    for (const field of ["aim_run_id", "business_journey_id"]) {
+      if (item[field] !== undefined && item[field] !== null && typeof item[field] !== "string") errors.push(file + ":" + (index + 1) + " has invalid " + field);
+    }
     if (!item.timestamp || Number.isNaN(Date.parse(item.timestamp))) errors.push(file + ":" + (index + 1) + " needs an ISO timestamp");
     if ((item.event === "tool_call" || item.event === "tool_result" || item.event === "tool_failure") && !item.tool_name) {
       errors.push(file + ":" + (index + 1) + " tool event needs tool_name");
@@ -256,9 +261,12 @@ function validateRows(rows, type) {
       if (row.outcome && !runOutcomes.has(row.outcome)) errors.push(label + " has invalid outcome " + row.outcome);
       if (row.review_outcome && !reviewOutcomes.has(row.review_outcome)) errors.push(label + " has invalid review_outcome " + row.review_outcome);
       if (row.eval_outcome && !evaluationOutcomes.has(row.eval_outcome)) errors.push(label + " has invalid eval_outcome " + row.eval_outcome);
+      if (row.eval_method && !evaluationMethods.has(row.eval_method)) errors.push(label + " has invalid eval_method " + row.eval_method);
       if (row.approval_decision && !approvalDecisions.has(row.approval_decision)) errors.push(label + " has invalid approval_decision " + row.approval_decision);
+      if (row.usage_attribution && !usageAttributionLevels.has(row.usage_attribution)) errors.push(label + " has invalid usage_attribution " + row.usage_attribution);
+      if (row.cost_amount && (!row.cost_currency || !row.cost_source)) errors.push(label + " cost_amount needs cost_currency and cost_source");
       if (row.eval_findings_count && !Number.isInteger(Number(row.eval_findings_count))) errors.push(label + " has invalid eval_findings_count");
-      for (const field of ["input_tokens", "output_tokens", "review_minutes", "eval_findings_count"]) {
+      for (const field of ["input_tokens", "output_tokens", "cached_input_tokens", "ai_credits", "cost_amount", "review_minutes", "eval_findings_count"]) {
         if (row[field] && (!Number.isFinite(Number(row[field])) || Number(row[field]) < 0)) errors.push(label + " has invalid " + field);
       }
       for (const field of ["started_at", "ended_at"]) {
@@ -304,10 +312,20 @@ function deriveRuns(events) {
     const outcome = reason === "complete" ? "completed" : reason === "error" ? "failed" : "partial";
     return {
       run_id: runId,
+      aim_run_id: group.find(item => item.aim_run_id)?.aim_run_id || "",
+      business_journey_id: group.find(item => item.business_journey_id)?.business_journey_id || "",
       task_id: group.find(item => item.task_id)?.task_id || "",
       agent_name: group.find(item => item.agent_name)?.agent_name || "unknown",
       profile_revision: group.find(item => item.profile_revision)?.profile_revision || "",
       design_revision: "",
+      model_id: "",
+      cached_input_tokens: "",
+      ai_credits: "",
+      token_source: "",
+      usage_attribution: "",
+      cost_amount: "",
+      cost_currency: "",
+      cost_source: "",
       started_at: starts.length ? new Date(Math.min(...starts)).toISOString() : "",
       ended_at: ends.length ? new Date(Math.max(...ends)).toISOString() : "",
       outcome,
@@ -321,6 +339,7 @@ function deriveRuns(events) {
       dataset_id: "",
       dataset_version: "",
       evaluator_version: "",
+      eval_method: "",
       eval_outcome: "",
       eval_findings_count: "",
       eval_findings_ref: "",
@@ -336,6 +355,11 @@ function buildReport(events, runs, scenarios) {
     const key = item.run_id || item.session_id || "unlinked";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
+  }
+  for (const run of runs) {
+    const eventGroup = groups.get(run.run_id) || [];
+    if (!run.aim_run_id) run.aim_run_id = eventGroup.find(item => item.aim_run_id)?.aim_run_id || "";
+    if (!run.business_journey_id) run.business_journey_id = eventGroup.find(item => item.business_journey_id)?.business_journey_id || "";
   }
   const rows = [];
   rows.push("# Migration Observability Report", "");
@@ -357,15 +381,21 @@ function buildReport(events, runs, scenarios) {
   rows.push("- Recorded human review time: " + (runs.some(r => r.review_minutes !== "") ? reviewMinutes + " minutes" : "not supplied"));
 
   const tokenRows = runs.filter(r => r.input_tokens !== "" || r.output_tokens !== "");
-  const inputTokens = tokenRows.reduce((sum, r) => sum + (Number(r.input_tokens) || 0), 0);
-  const outputTokens = tokenRows.reduce((sum, r) => sum + (Number(r.output_tokens) || 0), 0);
-  const completeTokenRows = runs.filter(r => r.input_tokens !== "" && r.output_tokens !== "");
-  rows.push("- Tokens (input/output): " + (tokenRows.length ? inputTokens + " / " + outputTokens + "; complete pairs for " + completeTokenRows.length + " of " + runs.length + " runs" : "not supplied"));
+  const exactTokenRows = tokenRows.filter(r => r.usage_attribution === "agent_execution_exact");
+  const exactInputTokens = exactTokenRows.reduce((sum, r) => sum + (Number(r.input_tokens) || 0), 0);
+  const exactOutputTokens = exactTokenRows.reduce((sum, r) => sum + (Number(r.output_tokens) || 0), 0);
+  rows.push("- Exact agent-execution tokens (input/output): " + (exactTokenRows.length ? exactInputTokens + " / " + exactOutputTokens + " across " + exactTokenRows.length + " exact-attributed runs" : "not supplied"));
+  const usageRows = runs.filter(r => ["model_id", "input_tokens", "cached_input_tokens", "output_tokens", "ai_credits", "cost_amount"].some(field => r[field] !== undefined && r[field] !== ""));
+  const usageLevels = ["agent_execution_exact", "session_level", "estimated_time_window", "unattributed", "unavailable"];
+  rows.push("- Usage attribution rows: " + (usageRows.length ? usageLevels.map(level => level + " " + usageRows.filter(r => (r.usage_attribution || "unattributed") === level).length).join(", ") : "not supplied"));
   const tokenSources = Array.from(new Set(tokenRows.map(r => r.token_source).filter(Boolean)));
   if (tokenSources.length) rows.push("- Token sources: " + tokenSources.map(source => source + " " + tokenRows.filter(r => r.token_source === source).length).join(", "));
+  const costRows = usageRows.filter(r => r.cost_amount !== undefined && r.cost_amount !== "");
+  const creditRows = usageRows.filter(r => r.ai_credits !== undefined && r.ai_credits !== "");
+  rows.push("- AI credits/cost evidence: " + (creditRows.length || costRows.length ? creditRows.length + " credit rows; " + costRows.length + " cost rows (raw per-run values, not summed)" : "not supplied"));
   rows.push("");
-  rows.push("| Run | Task | Agent | Profile | Design | Outcome | Duration (s) | Input tokens | Output tokens | Eval suite | Dataset | Evaluator | Eval | Findings | Approval | Tool events | Command events | Observed read paths |");
-  rows.push("| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: |");
+  rows.push("| AIM run | Journey | Agent execution | Task | Agent | Profile | Design | Outcome | Duration (s) | Input tokens | Output tokens | Usage tier | Eval suite | Dataset | Evaluator | Eval method | Eval | Findings | Approval | Tool events | Command events | Observed read paths |");
+  rows.push("| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: |");
   for (const run of runs) {
     const group = groups.get(run.run_id) || [];
     const duration = durationFor(run, group);
@@ -380,16 +410,28 @@ function buildReport(events, runs, scenarios) {
       }
     }
     rows.push("| " + [
-      run.run_id, run.task_id, run.agent_name, run.profile_revision, run.design_revision, run.outcome,
+      run.aim_run_id, run.business_journey_id, run.run_id, run.task_id, run.agent_name, run.profile_revision, run.design_revision, run.outcome,
       duration === null ? "—" : duration.toFixed(1),
-      run.input_tokens, run.output_tokens,
+      run.input_tokens, run.output_tokens, run.usage_attribution,
       run.eval_suite_id ? run.eval_suite_id + (run.eval_suite_version ? "@" + run.eval_suite_version : "") : "",
       run.dataset_id ? run.dataset_id + (run.dataset_version ? "@" + run.dataset_version : "") : "",
-      run.evaluator_version, run.eval_outcome, run.eval_findings_count, run.approval_decision,
+      run.evaluator_version, run.eval_method, run.eval_outcome, run.eval_findings_count, run.approval_decision,
       toolEvents, commandEvents, reads.size
     ].map(escapeCell).join(" | ") + " |");
   }
-  if (!runs.length) rows.push("| — | — | No run ledger supplied | — | — | — | — | — | — | — | — | — | — | — | — | " + events.filter(e => e.tool_name).length + " | " + events.filter(e => e.command_tool === true || /execute|shell|bash|powershell/i.test(e.tool_name || "")).length + " | — |");
+  if (!runs.length) rows.push("| — | — | — | — | No run ledger supplied | — | — | — | — | — | — | — | — | — | — | — | — | — | — | " + events.filter(e => e.tool_name).length + " | " + events.filter(e => e.command_tool === true || /execute|shell|bash|powershell/i.test(e.tool_name || "")).length + " | — |");
+
+  rows.push("", "## AI usage evidence", "");
+  rows.push("Usage values are reported at their supplied attribution level. Only exact agent-execution token rows are totalled above; session/window estimates and cost entries are not combined.", "");
+  if (!usageRows.length) {
+    rows.push("- No AI usage measurements supplied.");
+  } else {
+    rows.push("| AIM run | Journey | Agent execution | Model | Attribution | Input tokens | Cached input | Output tokens | AI credits | Cost | Currency | Usage source | Cost source |");
+    rows.push("| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |");
+    for (const run of usageRows) {
+      rows.push("| " + [run.aim_run_id, run.business_journey_id, run.run_id, run.model_id, run.usage_attribution || "unattributed", run.input_tokens, run.cached_input_tokens, run.output_tokens, run.ai_credits, run.cost_amount, run.cost_currency, run.token_source, run.cost_source].map(escapeCell).join(" | ") + " |");
+    }
+  }
 
   rows.push("", "## Scenario outcomes", "");
   const inScope = scenarios.filter(s => s.scope === "in_scope");

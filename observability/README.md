@@ -1,6 +1,6 @@
 # Migration Observability and Governance Toolkit
 
-This dependency-free toolkit records agent tool metadata, validates bounded task packets, and summarizes migration runs and scenario outcomes. It uses local files and Node.js built-ins; it makes no GitHub API calls and uses no GitHub or Copilot SDK.
+This dependency-free AIM toolkit records agent tool metadata, validates bounded task packets, and summarizes migration executions, journeys, scenario outcomes, and supplied AI usage evidence. It uses local files and Node.js built-ins; it makes no GitHub API calls and uses no GitHub or Copilot SDK.
 
 ## Requirements and data handling
 
@@ -17,18 +17,20 @@ This dependency-free toolkit records agent tool metadata, validates bounded task
 
 Copy `scripts/record-agent-event.mjs` into `observability/scripts/` in the target workspace. Copy `hooks/copilot-hooks.example.json` to `.github/hooks/migration-telemetry.json`, adjusting the script path if needed. Set these optional environment variables for the session:
 
+- `AIM_MIGRATION_RUN_ID` (groups tasks under an end-to-end AIM migration run)
+- `AIM_BUSINESS_JOURNEY_ID` (groups tasks under a business journey)
 - `MIGRATION_TASK_ID`
 - `MIGRATION_AGENT_NAME`
 - `MIGRATION_PROFILE_REVISION`
 - `MIGRATION_TELEMETRY_FILE` (otherwise writes to `.migration-observability/agent-events.jsonl`)
 
-By default, each root Copilot session and subagent gets its own run ID derived from the session and agent IDs. Use `MIGRATION_TASK_ID` to group runs for one task. If you set `MIGRATION_RUN_ID`, it is used as a prefix, not a replacement. Copy the resulting `run_id` into the run ledger to join tool events to a run. Do not set these variables to secret values.
+AIM correlates `aim_run_id` → `business_journey_id` → `task_id` → `run_id` (one agent execution) → events and evidence. Set the two `AIM_...` values for the higher-level identifiers. By default, each root Copilot session and subagent gets its own `run_id` derived from the session and agent IDs. Use `MIGRATION_TASK_ID` to group executions for one task. If you set `MIGRATION_RUN_ID`, it is used as a prefix, not a replacement. Copy the resulting `run_id` into the run ledger to join tool events to a run. Do not set these variables to secret values.
 
 Hook support differs across Copilot surfaces. Confirm the target client supports the configured events before relying on them; never make a migration approval decision based solely on missing hook events.
 
 ## Record run and scenario outcomes
 
-Copy the CSV examples and have the SDET fill one row per agent run and one row per source scenario. Use stable scenario IDs and explicit `unknown`, `pending`, or `not_assessed` values when evidence is unavailable. The run ledger can record input/output token counts and their source, review outcome, elapsed time, a PR/commit reference, the selected eval suite and dataset IDs/versions, evaluator version, eval outcome, finding count/report reference, and human approval decision. Record review and approval from human evidence, not the agent's own completion claim. An eval pass never fills in human approval automatically.
+Copy the CSV examples and have the SDET fill one row per agent run and one row per source scenario. Use stable scenario IDs and explicit `unknown`, `pending`, or `not_assessed` values when evidence is unavailable. The run ledger records the hierarchy IDs, model when known, input/cached/output tokens, optional AI credits and cost, usage attribution/source, elapsed time, review outcome, change reference, eval suite/dataset/evaluator versions and result, findings reference, and separate human approval decision. Use one attribution level: `agent_execution_exact`, `session_level`, `estimated_time_window`, `unattributed`, or `unavailable`. Enter numbers only when a supported Copilot view or approved telemetry/billing source supplies them. Mark estimates; do not infer per-agent cost from timing. Keep currency and cost source with every cost amount. The report totals only exact agent-execution tokens; it shows other usage and cost as per-run raw evidence and does not add currencies or billing reconciliations together. Record review and approval from human evidence, not the agent's own completion claim. An eval pass never fills in human approval automatically.
 
 Generate a report with:
 
@@ -36,7 +38,7 @@ Generate a report with:
 node observability/scripts/migration-observability.mjs report --events .migration-observability/agent-events.jsonl --runs migration-runs.csv --scenarios scenario-ledger.csv --out migration-report.md
 ```
 
-The report shows run outcomes, available token totals, wall-clock duration spans, review and eval outcomes, human approval decisions, tool-event counts, counts of observed read paths, and scenario parity totals. Resumed sessions can include idle time in the wall-clock duration. It does not include path names in the summary.
+The report shows AIM-run and journey coverage, agent execution outcomes/durations, exact token totals, per-run lower-confidence usage and cost evidence, review/eval outcomes, human decisions, tool-event counts, observed read-path counts, and scenario parity totals. Git-derived created/modified/deleted file counts, SQLite indexing, dashboards, and OpenTelemetry export are not part of this local toolkit yet. Resumed sessions can include idle time in the wall-clock duration. It does not include path names in the summary.
 
 ## Validate approval and file scope
 
@@ -60,4 +62,4 @@ Allowed paths are exact repository-relative paths or directory prefixes ending i
 - GitHub branch rules and required checks are configured in repository settings, not by these scripts. No GitHub SDK, API token, custom agent, or external telemetry backend is required for local reporting.
 
 
-The new evaluation columns are optional when reading older run ledgers. Leave unavailable token/eval measurements blank; the report marks missing eval coverage as not supplied rather than treating it as a pass.
+New AIM hierarchy, usage, and evaluation columns are optional when reading older run ledgers. Leave unavailable measurements blank or mark attribution unavailable; the report never turns a missing value into a pass or an exact cost.

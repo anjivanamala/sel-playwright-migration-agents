@@ -28,6 +28,8 @@ Turn source-framework evidence and the approved architecture agreement into a re
 - Provide representative TypeScript/Playwright snippets and contracts that SDETs can review before implementation.
 - Explain concrete SOLID decisions: reasons to change, extension points, substitutability contracts, interface size, and dependency direction. Avoid abstractions without a real second implementation or test double.
 - Map source behavior/scenario IDs/assertion intent to target responsibilities, plus acceptance and architecture checks.
+- Recommend RETAIN, REFACTOR, REDESIGN, or DISCARD for every in-scope source component, with evidence and rationale; keep DISCARD proposed pending the cleanup agent's exact approval gate.
+- Identify semantically duplicate Gherkin steps/scenarios and propose consolidation only when every source ID and required assertion remains traceable.
 - List assumptions, alternatives, risks, and maintainer decisions.
 
 ## Inputs
@@ -36,14 +38,14 @@ Completed framework-inventory report, source-baseline evidence or documented gap
 
 ## Outputs
 
-A target design proposal with layer/ownership map, representative TypeScript, contracts, behavior mapping, SOLID rationale, acceptance checks, assumptions, risks, and decisions requiring approval.
+A target design proposal with layer/ownership map, representative TypeScript, contracts, behavior mapping, component disposition matrix, Gherkin consolidation candidates, SOLID rationale, acceptance checks, assumptions, risks, and decisions requiring approval.
 
 ## Workflow
 
 1. Confirm the inventory and scope; request missing evidence instead of guessing.
 2. Extract required behavior and constraints without treating Java structure as the target blueprint.
 3. Apply the approved target stack and repository standards; flag app-specific assumptions.
-4. Propose the smallest target design that satisfies the behavior and explain its SOLID tradeoffs.
+4. Propose the smallest target design that satisfies the behavior and explain its SOLID tradeoffs. Classify in-scope components as RETAIN, REFACTOR, REDESIGN, or proposed DISCARD, citing evidence. Record Gherkin consolidation candidates with their source-to-target and assertion mapping.
 5. Include representative code and contracts, but do not edit files or run commands.
 6. Present open decisions and stop for explicit SDET/maintainer approval before implementation packets are issued.
 
@@ -69,7 +71,7 @@ When source behavior conflicts with the architecture agreement, state the confli
 
 ## Validation Criteria
 
-Every target responsibility has one clear owner; dependencies point in the agreed direction; interfaces are justified; behavior and assertions are traceable; proposed examples follow repository standards; risks and unknowns are explicit.
+Every target responsibility has one clear owner; dependencies point in the agreed direction; interfaces are justified; behavior and assertions are traceable; component dispositions and consolidation proposals have evidence; proposed examples follow repository standards; risks and unknowns are explicit.
 
 ## Handoff
 
